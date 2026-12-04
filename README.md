@@ -1,1488 +1,1503 @@
-# varidaham.github.io
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TIMMY — Roblox Game Tester & Discord Moderator</title>
+  <title>TIMMY | Game QA Tester, Moderator & Beginner Dev</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'sans-serif'],
+            display: ['"Outfit"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#05070a',
+              900: '#0a0e16',
+              850: '#0f1521',
+              800: '#161e2e',
+              700: '#222d42',
+            },
+            slime: {
+              400: '#4ade80',
+              500: '#22c55e',
+              neon: '#39ff7a',
+            }
+          }
+        }
+      }
+    }
+  </script>
 
   <style>
-    :root {
-      --bg-primary: #050806;
-      --bg-secondary: #0a0f0c;
-      --bg-card: #0d1410;
-      --bg-card-hover: #111c16;
-      --neon: #39ff14;
-      --neon-bright: #6bff4d;
-      --neon-dim: rgba(57, 255, 20, 0.14);
-      --neon-border: rgba(57, 255, 20, 0.25);
-      --neon-border-strong: rgba(57, 255, 20, 0.6);
-      --text-main: #f3faf4;
-      --text-muted: #93a898;
-      --text-dim: #5d7262;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-    }
+    body { background-color: #05070a; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #05070a; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #22c55e, #06b6d4); border-radius: 999px; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      background-color: var(--bg-primary);
-      color: var(--text-main);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      min-height: 100vh;
-      overflow-x: hidden;
-      background:
-        radial-gradient(circle at 50% 6%, rgba(57, 255, 20, 0.16), transparent 38%),
-        radial-gradient(circle at 85% 35%, rgba(57, 255, 20, 0.07), transparent 34%),
-        radial-gradient(circle at 20% 88%, rgba(57, 255, 20, 0.08), transparent 40%),
-        var(--bg-primary);
-    }
-
-    /* Subtle cyber grid background */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
+    .bg-cyber-grid {
       background-image:
-        linear-gradient(rgba(57, 255, 20, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(57, 255, 20, 0.03) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
-      pointer-events: none;
-      z-index: -1;
+        linear-gradient(to right, rgba(57, 255, 122, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Navbar */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(5, 8, 6, 0.8);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 76px;
-      gap: 20px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-logo {
-      height: 44px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 0 12px rgba(57, 255, 20, 0.35));
-      transition: transform 0.25s ease;
-    }
-
-    .brand:hover .brand-logo {
-      transform: scale(1.04);
-    }
-
-    .brand-fallback {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'Space Grotesk', sans-serif;
-      font-weight: 800;
-      font-size: 1.35rem;
-      letter-spacing: -0.03em;
-      color: var(--neon);
-      text-shadow: 0 0 18px rgba(57, 255, 20, 0.45);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-
-    .nav-links a {
-      font-size: 0.92rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      transition: color 0.2s ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--neon);
-    }
-
-    .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: var(--neon);
-      color: #030604;
-      font-weight: 700;
-      font-size: 0.88rem;
-      box-shadow: 0 0 22px rgba(57, 255, 20, 0.3);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    .nav-cta:hover {
-      background: var(--neon-bright);
-      transform: translateY(-1px);
-      box-shadow: 0 0 30px rgba(57, 255, 20, 0.55);
-    }
-
-    /* Centered Hero Start Banner (Logo at very start of website) */
-    .hero-start {
-      padding: 52px 0 64px;
-      text-align: center;
-    }
-
-    .hero-start-inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      max-width: 860px;
-      margin: 0 auto;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 15px;
-      border-radius: 999px;
-      background: var(--neon-dim);
-      border: 1px solid var(--neon-border);
-      color: var(--neon);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 26px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--neon);
-      box-shadow: 0 0 10px var(--neon);
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.3); }
-    }
-
-    /* Top Logo Showcase right at the start of the page */
-    .top-logo-stage {
+    .pro-card {
       position: relative;
-      width: 100%;
-      max-width: 620px;
-      padding: 26px 24px;
-      margin-bottom: 30px;
-      border-radius: 28px;
-      background: linear-gradient(145deg, rgba(13, 22, 16, 0.85), rgba(5, 8, 6, 0.92));
-      border: 1px solid var(--neon-border);
-      box-shadow:
-        0 24px 70px rgba(0, 0, 0, 0.7),
-        0 0 45px rgba(57, 255, 20, 0.14),
-        inset 0 0 40px rgba(57, 255, 20, 0.06);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      background: rgba(13, 18, 29, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
       overflow: hidden;
     }
-
-    .top-logo-stage::before {
+    .pro-card::before {
       content: "";
       position: absolute;
-      width: 340px;
-      height: 340px;
-      background: radial-gradient(circle, rgba(57, 255, 20, 0.22), transparent 68%);
-      pointer-events: none;
-    }
-
-    .hero-logo-img {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 520px;
-      height: auto;
-      border-radius: 16px;
-      object-fit: contain;
-      filter: drop-shadow(0 16px 32px rgba(57, 255, 20, 0.3));
-      animation: float 5s ease-in-out infinite;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-
-    .showcase-badges {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .tag-pill {
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(57, 255, 20, 0.08);
-      border: 1px solid var(--neon-border);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--neon);
-    }
-
-    .hero-start h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2.4rem, 5vw, 4rem);
-      line-height: 1.05;
-      letter-spacing: -0.035em;
-      font-weight: 800;
-      margin-bottom: 18px;
-    }
-
-    .hero-start h1 .accent {
-      color: var(--neon);
-      text-shadow: 0 0 32px rgba(57, 255, 20, 0.35);
-    }
-
-    .hero-desc {
-      font-size: 1.08rem;
-      line-height: 1.65;
-      color: var(--text-muted);
-      max-width: 650px;
-      margin-bottom: 30px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 40px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 13px 24px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.22s ease;
-    }
-
-    .btn-primary {
-      background: var(--neon);
-      color: #040705;
-      box-shadow: 0 0 26px rgba(57, 255, 20, 0.28);
-    }
-
-    .btn-primary:hover {
-      background: var(--neon-bright);
-      transform: translateY(-2px);
-      box-shadow: 0 0 36px rgba(57, 255, 20, 0.5);
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text-main);
-      border-color: var(--neon-border);
-    }
-
-    .btn-secondary:hover {
-      background: var(--neon-dim);
-      border-color: var(--neon);
-      color: var(--neon);
-      transform: translateY(-2px);
-    }
-
-    .hero-metrics {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      padding: 24px;
-      border-radius: 18px;
-      background: rgba(13, 20, 16, 0.65);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .metric-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .metric-val {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .metric-val span {
-      color: var(--neon);
-    }
-
-    .metric-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    /* Section Headers */
-    section {
-      padding: 72px 0;
-    }
-
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 36px;
-    }
-
-    .section-kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--neon);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .section-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(1.85rem, 3.2vw, 2.6rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-    }
-
-    .section-sub {
-      color: var(--text-muted);
-      font-size: 0.98rem;
-      margin-top: 8px;
-      max-width: 580px;
-    }
-
-    /* Live sync bar */
-    .live-sync-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 14px;
-      border-radius: 999px;
-      background: var(--bg-card);
-      border: 1px solid var(--neon-border);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-    }
-
-    .refresh-btn {
-      background: var(--neon-dim);
-      color: var(--neon);
-      border: 1px solid var(--neon-border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .refresh-btn:hover {
-      background: var(--neon);
-      color: #030604;
-    }
-
-    /* Games Grid */
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 24px;
-    }
-
-    .game-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .game-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--neon-border-strong);
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), 0 0 28px rgba(57, 255, 20, 0.12);
-    }
-
-    .game-thumb-wrap {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      background: #070b08;
-      overflow: hidden;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .game-thumb {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.4s ease;
-    }
-
-    .game-card:hover .game-thumb {
-      transform: scale(1.04);
-    }
-
-    .role-badge {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(5, 8, 6, 0.86);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--neon);
-      color: var(--neon);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      box-shadow: 0 0 14px rgba(57, 255, 20, 0.25);
-    }
-
-    .live-chip {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(5, 8, 6, 0.86);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(57, 255, 20, 0.4);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #e9ffea;
-    }
-
-    /* Custom Banner for Wave Byte Games (no image/link) */
-    .wavebyte-banner {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 20px;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(57, 255, 20, 0.22), transparent 65%),
-        linear-gradient(135deg, #07110a 0%, #030604 100%);
-    }
-
-    .wavebyte-emblem {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      background: rgba(57, 255, 20, 0.12);
-      border: 1px solid var(--neon);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--neon);
-      box-shadow: 0 0 24px rgba(57, 255, 20, 0.25);
-    }
-
-    .wavebyte-title-art {
-      font-family: 'Space Grotesk', sans-serif;
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: 0.08em;
-      color: var(--text-main);
-    }
-
-    .wavebyte-title-art span {
-      color: var(--neon);
-    }
-
-    .game-body {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-
-    .game-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
-    }
-
-    .game-desc {
-      font-size: 0.92rem;
-      line-height: 1.55;
-      color: var(--text-muted);
-      margin-bottom: 18px;
-      flex: 1;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .stat-box {
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-    }
-
-    .stat-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-dim);
-      margin-bottom: 4px;
-    }
-
-    .stat-value {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .stat-value.neon {
-      color: var(--neon);
-    }
-
-    .game-link-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: rgba(57, 255, 20, 0.09);
-      border: 1px solid var(--neon-border);
-      color: var(--neon);
-      font-weight: 700;
-      font-size: 0.9rem;
-      transition: all 0.2s ease;
-    }
-
-    .game-link-btn:hover {
-      background: var(--neon);
-      color: #040705;
-      box-shadow: 0 0 24px rgba(57, 255, 20, 0.35);
-    }
-
-    .team-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .team-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: rgba(57, 255, 20, 0.07);
-      border: 1px solid var(--neon-border);
-      color: var(--neon-bright);
-    }
-
-    .team-status-note {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px dashed var(--neon-border);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    /* Portals-style 3 Pillars Section */
-    .pillars-wrap {
-      border-radius: 26px;
-      background: linear-gradient(180deg, rgba(13, 20, 16, 0.9), rgba(7, 11, 8, 0.95));
-      border: 1px solid var(--border-subtle);
-      padding: 46px 38px;
-    }
-
-    .pillars-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 24px;
-      margin-top: 32px;
-    }
-
-    .pillar-card {
-      background: rgba(5, 8, 6, 0.65);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 26px;
-      transition: border-color 0.25s ease, transform 0.25s ease;
-    }
-
-    .pillar-card:hover {
-      border-color: var(--neon-border-strong);
-      transform: translateY(-3px);
-    }
-
-    .pillar-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--neon);
-      margin-bottom: 12px;
-    }
-
-    .pillar-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.5rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .pillar-desc {
-      font-size: 0.92rem;
-      line-height: 1.6;
-      color: var(--text-muted);
-    }
-
-    /* Contact Section */
-    .contact-card {
-      position: relative;
-      border-radius: 28px;
-      background:
-        radial-gradient(circle at 80% 20%, rgba(57, 255, 20, 0.16), transparent 45%),
-        linear-gradient(145deg, #0d1610, #050806);
-      border: 1px solid var(--neon-border);
-      padding: 54px 42px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 32px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    .contact-text h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(1.9rem, 3.4vw, 2.75rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 12px;
-    }
-
-    .contact-text p {
-      color: var(--text-muted);
-      font-size: 1rem;
-      max-width: 520px;
-      line-height: 1.6;
-    }
-
-    .social-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .profile-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 15px 24px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.96rem;
-      cursor: pointer;
-      transition: all 0.22s ease;
-    }
-
-    .profile-btn-discord {
-      background: var(--neon);
-      color: #030604;
-      border: 1px solid var(--neon);
-      box-shadow: 0 0 28px rgba(57, 255, 20, 0.3);
-    }
-
-    .profile-btn-discord:hover {
-      background: var(--neon-bright);
-      transform: translateY(-2px);
-      box-shadow: 0 0 38px rgba(57, 255, 20, 0.52);
-    }
-
-    .profile-btn-roblox {
-      background: rgba(57, 255, 20, 0.08);
-      color: var(--text-main);
-      border: 1px solid var(--neon-border-strong);
-    }
-
-    .profile-btn-roblox:hover {
-      background: rgba(57, 255, 20, 0.16);
-      color: var(--neon);
-      transform: translateY(-2px);
-    }
-
-    .handle-sub {
-      display: block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      opacity: 0.8;
-      font-weight: 500;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border-subtle);
-      padding: 46px 0 38px;
-      margin-top: 24px;
-      background: rgba(4, 6, 5, 0.85);
-    }
-
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 32px;
-      margin-bottom: 30px;
-    }
-
-    .footer-col h4 {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--neon);
-      margin-bottom: 14px;
-    }
-
-    .footer-col ul {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .footer-col a {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      transition: color 0.2s ease;
-    }
-
-    .footer-col a:hover {
-      color: var(--neon);
-    }
-
-    .footer-bottom {
-      padding-top: 24px;
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.82rem;
-      color: var(--text-dim);
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 100;
-      padding: 12px 18px;
-      border-radius: 12px;
-      background: #0a140d;
-      border: 1px solid var(--neon);
-      color: var(--neon);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(57, 255, 20, 0.25);
+      inset: 0;
+      background: radial-gradient(460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(57, 255, 122, 0.14), transparent 45%);
       opacity: 0;
-      transform: translateY(14px);
+      transition: opacity 0.3s ease;
       pointer-events: none;
-      transition: all 0.25s ease;
+      z-index: 1;
+    }
+    .pro-card:hover::before { opacity: 1; }
+    .pro-card:hover {
+      border-color: rgba(57, 255, 122, 0.45);
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.75), 0 0 28px -8px rgba(57, 255, 122, 0.22);
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .btn-shine { position: relative; overflow: hidden; }
+    .btn-shine::after {
+      content: "";
+      position: absolute;
+      top: -50%; left: -75%; width: 50%; height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transform: rotate(25deg);
+      transition: left 0.6s ease;
     }
+    .btn-shine:hover::after { left: 130%; }
 
-    /* Responsive */
-    @media (max-width: 980px) {
-      .games-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .pillars-grid {
-        grid-template-columns: 1fr;
-      }
-      .footer-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
     }
+    .animate-float { animation: floatSlow 5.5s ease-in-out infinite; }
 
-    @media (max-width: 680px) {
-      .nav-links {
-        display: none;
-      }
-      .games-grid {
-        grid-template-columns: 1fr;
-      }
-      .hero-metrics {
-        grid-template-columns: 1fr;
-      }
-      .contact-card {
-        padding: 34px 24px;
-      }
-      .pillars-wrap {
-        padding: 32px 22px;
-      }
-      .footer-grid {
-        grid-template-columns: 1fr;
-      }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.06); opacity: 0.3; }
+    }
+    .animate-pulse-ring { animation: pulseRing 4s ease-in-out infinite; }
+
+    @keyframes eqBar { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    .eq-active .eq-bar-1 { animation: eqBar 0.7s ease-in-out infinite; }
+    .eq-active .eq-bar-2 { animation: eqBar 0.55s ease-in-out 0.15s infinite; }
+    .eq-active .eq-bar-3 { animation: eqBar 0.8s ease-in-out 0.3s infinite; }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .caret-blink { animation: blink 0.9s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float, .animate-pulse-ring, .reveal { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
     }
   </style>
 </head>
-<body>
 
-  <!-- Navbar -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#top" class="brand" aria-label="TIMMY Home">
-        <img
-          id="nav-logo-img"
-          src="./timmy-logo.png"
-          alt="TIMMY Logo"
-          class="brand-logo"
-        />
-        <span id="nav-logo-fallback" class="brand-fallback" style="display:none;">
-          ⚡ TIMMY
-        </span>
+<body class="text-gray-200 font-sans antialiased selection:bg-slime-500 selection:text-obsidian-950 relative">
+
+  <div id="scrollProgress" class="fixed top-0 left-0 h-[3px] w-0 bg-gradient-to-r from-slime-400 via-cyan-400 to-violet-500 z-[60] shadow-[0_0_12px_rgba(57,255,122,0.8)]"></div>
+  <canvas id="bgParticles" class="fixed inset-0 pointer-events-none -z-20 opacity-70"></canvas>
+  <div class="fixed inset-0 bg-cyber-grid pointer-events-none -z-20"></div>
+
+  <div class="fixed -top-24 -left-24 w-[28rem] h-[28rem] bg-slime-500/15 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+  <div class="fixed top-1/3 -right-24 w-[32rem] h-[32rem] bg-cyan-500/12 rounded-full blur-[130px] pointer-events-none -z-10"></div>
+  <div class="fixed bottom-0 left-1/3 w-[26rem] h-[26rem] bg-violet-600/10 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+
+  <!-- ==================== NAVIGATION ==================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-obsidian-950/80 border-b border-white/[0.07]">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 h-20 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-3 group sfx-hover sfx-click">
+        <div class="relative w-12 h-10 rounded-xl bg-obsidian-850 border border-slime-500/35 p-1 flex items-center justify-center overflow-hidden shadow-lg shadow-slime-500/15 group-hover:border-slime-400 transition-colors">
+          <img id="navLogoImg" src="timmy-logo.png" alt="Timmy Logo" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300" />
+          <svg id="navLogoFallback" class="hidden w-full h-full" viewBox="0 0 64 40" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="40" rx="8" fill="#0d1a12"/>
+            <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#4ade80" font-family="Outfit, sans-serif" font-weight="900" font-size="16">TIMMY</text>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-display text-xl font-black tracking-tight text-white block">TIMMY<span class="text-slime-400">.</span></span>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-gray-400 block">QA &bull; Mod &bull; Beginner Dev</span>
+        </div>
       </a>
 
-      <nav class="nav-links">
-        <a href="#top">Explore</a>
-        <a href="#games">Games &amp; Teams</a>
-        <a href="#workflow">What I Do</a>
-        <a href="#Contact">Contact</a>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-gray-300">
+        <a href="#announcements" class="hover:text-slime-400 transition-colors sfx-hover">Announcements</a>
+        <a href="#featured-game" class="hover:text-slime-400 transition-colors sfx-hover flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-slime-400 animate-pulse"></span> Featured Game
+        </a>
+        <a href="#qa-moderation" class="hover:text-slime-400 transition-colors sfx-hover">QA &amp; Mod Games</a>
+        <a href="#about" class="hover:text-slime-400 transition-colors sfx-hover">About</a>
+        <a href="#contact" class="hover:text-slime-400 transition-colors sfx-hover">Contact</a>
       </nav>
 
-      <a href="#Contact" class="nav-cta">
-        Hire / Connect
-      </a>
+      <div class="flex items-center gap-2">
+        <button id="musicToggle" type="button" title="Toggle Wholesome Background Music"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-obsidian-850 border border-white/10 hover:border-cyan-400/50 text-[11px] font-mono text-gray-300 transition-all cursor-pointer">
+          <i data-lucide="music" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span id="musicLabel" class="hidden sm:inline">Music: Click to Play</span>
+        </button>
+
+        <button id="soundToggle" type="button" aria-label="Toggle Sound Effects"
+                class="eq-active flex items-center gap-1.5 px-3 py-2 rounded-full bg-obsidian-850 border border-white/10 hover:border-slime-400/50 text-[11px] font-mono text-gray-300 transition-all cursor-pointer">
+          <div class="flex items-end gap-[2px] h-3.5">
+            <span class="eq-bar-1 w-[3px] h-2 bg-slime-400 rounded-full"></span>
+            <span class="eq-bar-2 w-[3px] h-3.5 bg-cyan-400 rounded-full"></span>
+            <span class="eq-bar-3 w-[3px] h-2.5 bg-slime-400 rounded-full"></span>
+          </div>
+          <span id="soundLabel" class="hidden sm:inline">SFX: ON</span>
+        </button>
+
+        <button id="openAdminNav" type="button" title="Admin Portal (Password Protected)"
+                class="relative p-2.5 rounded-full bg-obsidian-850 border border-white/10 hover:border-slime-400/60 text-gray-300 hover:text-slime-400 transition-all cursor-pointer sfx-click">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span id="unreadNavDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-slime-400 animate-ping"></span>
+        </button>
+
+        <button id="mobileMenuBtn" class="lg:hidden text-gray-300 hover:text-white p-2 rounded-lg bg-obsidian-850 border border-white/10 sfx-click" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="hidden lg:hidden bg-obsidian-900/95 backdrop-blur-xl border-b border-white/10 px-6 py-5 space-y-3">
+      <a href="#announcements" class="mobile-link block text-gray-200 hover:text-slime-400 font-medium sfx-click">Announcements</a>
+      <a href="#featured-game" class="mobile-link block text-slime-400 font-semibold sfx-click">Featured Game (Daily)</a>
+      <a href="#qa-moderation" class="mobile-link block text-gray-200 hover:text-slime-400 font-medium sfx-click">QA &amp; Mod Games</a>
+      <a href="#about" class="mobile-link block text-gray-200 hover:text-slime-400 font-medium sfx-click">About</a>
+      <a href="#contact" class="mobile-link block text-gray-200 hover:text-slime-400 font-medium sfx-click">Contact &amp; Live Avatar</a>
     </div>
   </header>
 
-  <!-- Start of Website: TIMMY Logo Centerpiece + Hero -->
-  <main id="top">
-    <section class="hero-start">
-      <div class="container hero-start-inner">
-        <div class="eyebrow">
-          <span class="pulse-dot"></span>
-          TIMMY // ROBLOX QA &amp; DISCORD MODERATION
+  <main class="max-w-7xl mx-auto px-5 sm:px-6 space-y-24 py-10 sm:py-14">
+
+    <!-- ==================== ANNOUNCEMENTS FEED ==================== -->
+    <section id="announcements" class="scroll-mt-24">
+      <div class="pro-card rounded-2xl border border-cyan-400/25 bg-gradient-to-r from-obsidian-900/95 via-obsidian-850/90 to-slime-950/20 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 flex items-center justify-center">
+              <i data-lucide="megaphone" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h2 class="font-display text-lg font-bold text-white leading-tight">Timmy's Announcements</h2>
+              <p class="font-mono text-[11px] text-gray-400">Live updates posted from Admin Portal</p>
+            </div>
+          </div>
+          <span id="announcementCountBadge" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-obsidian-800 border border-white/10 text-cyan-300">0 Updates</span>
+        </div>
+        <div id="publicAnnouncementsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="min-h-[72vh] grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-6 space-y-6 order-2 lg:order-1">
+        <div class="inline-flex flex-wrap items-center gap-2.5 px-4 py-1.5 rounded-full bg-slime-500/10 border border-slime-400/30 text-slime-400 text-xs font-mono font-semibold">
+          <span class="w-2 h-2 rounded-full bg-slime-400 animate-ping"></span>
+          OPEN FOR QA TESTING &amp; MODERATION &bull; NOT FOR DEV HIRE
         </div>
 
-        <!-- Logo right at the start of the website -->
-        <div class="top-logo-stage">
-          <img
-            id="hero-logo-img"
-            src="./timmy-logo.png"
-            alt="TIMMY Logo"
-            class="hero-logo-img"
-          />
-          <div id="hero-logo-fallback" style="display:none; position:relative; z-index:1;">
-            <svg width="260" height="115" viewBox="0 0 260 115" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="4" y="4" width="252" height="107" rx="22" fill="#061208" stroke="#39FF14" stroke-width="2.5"/>
-              <text x="130" y="72" text-anchor="middle" fill="#39FF14" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="48" letter-spacing="2">TIMMY</text>
-            </svg>
-          </div>
-
-          <div class="showcase-badges">
-            <span class="tag-pill">Roblox: varid2013</span>
-            <span class="tag-pill">Discord: vm1th</span>
-            <span class="tag-pill">Bug Hunting</span>
-            <span class="tag-pill">Server Safety</span>
-          </div>
-        </div>
-
-        <h1>
-          Keeping Roblox games <span class="accent">clean, tested</span> &amp; thriving.
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.06]">
+          Keeping games safe, fair &amp;
+          <span class="bg-gradient-to-r from-slime-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">
+            bug-free.
+          </span>
         </h1>
 
-        <p class="hero-desc">
-          I’m <strong>Timmy</strong>—a dedicated Roblox Game Tester and Discord Moderator helping top experiences ship cleaner updates, squash game-breaking bugs, and keep communities safe and active.
+        <div class="flex items-center gap-2 text-lg sm:text-xl font-mono text-cyan-300">
+          <span class="text-gray-500">&gt;</span>
+          <span>Timmy &mdash;</span>
+          <span id="typedRole" class="text-white font-semibold"></span><span class="caret-blink text-slime-400 font-bold">_</span>
+        </div>
+
+        <p class="text-base sm:text-lg text-gray-400 max-w-xl leading-relaxed">
+          Active <strong class="text-white">Game QA Tester</strong> and <strong class="text-white">Roblox Moderator</strong> protecting top communities, plus a <strong class="text-cyan-300">beginner developer</strong> learning for fun (not looking for dev hiring).
         </p>
 
-        <div class="hero-actions">
-          <a href="#games" class="btn btn-primary">
-            Explore Experiences
+        <div class="pt-2 flex flex-wrap gap-4 items-center">
+          <a href="#qa-moderation" class="px-7 py-3.5 rounded-xl font-display font-bold bg-gradient-to-r from-slime-500 to-cyan-500 text-obsidian-950 shadow-[0_0_30px_rgba(57,255,122,0.3)] hover:scale-[1.03] active:scale-95 transition-all flex items-center gap-2 btn-shine sfx-hover sfx-click">
+            <span>See My Games &amp; Live CCU</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </a>
-          <a href="#Contact" class="btn btn-secondary">
-            Connect on Discord &amp; Roblox
+          <a href="#contact" class="px-7 py-3.5 rounded-xl font-display font-semibold pro-card text-white hover:text-slime-400 hover:scale-[1.03] active:scale-95 transition-all flex items-center gap-2 sfx-hover sfx-click">
+            <i data-lucide="radio" class="w-4 h-4 text-slime-400"></i>
+            <span>See Live Roblox Avatar</span>
           </a>
         </div>
+      </div>
 
-        <div class="hero-metrics">
-          <div class="metric-item">
-            <div class="metric-val" id="hero-total-visits">475M<span>+</span></div>
-            <div class="metric-label">Combined Game Visits</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" id="hero-total-ccu">8,617<span>+</span></div>
-            <div class="metric-label">Combined Live CCU</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val">QA <span>&amp;</span> MOD</div>
-            <div class="metric-label">Testing &amp; Community Ops</div>
+      <!-- TIMMY LOGO HERO SHOWCASE -->
+      <div class="lg:col-span-6 order-1 lg:order-2 flex justify-center">
+        <div class="relative w-full max-w-xl group">
+          <div class="absolute -inset-6 rounded-full bg-gradient-to-tr from-slime-500/30 via-cyan-400/20 to-emerald-400/25 blur-3xl animate-pulse-ring pointer-events-none"></div>
+          <div class="relative pro-card rounded-3xl p-6 sm:p-8 border border-slime-400/35 bg-gradient-to-b from-obsidian-850/95 to-obsidian-950/95 shadow-2xl sfx-hover">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/[0.07]">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slime-400 shadow-[0_0_8px_#4ade80]"></span>
+                <span class="font-mono text-[11px] uppercase tracking-widest text-slime-400">Official Timmy Mascot</span>
+              </div>
+              <span class="font-mono text-[11px] text-cyan-300 bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-500/25">ROBLOX STAFF</span>
+            </div>
+
+            <div class="relative flex items-center justify-center py-4 sm:py-6 rounded-2xl">
+              <img id="heroLogoImg" src="timmy-logo.png" alt="TIMMY Official Logo"
+                   class="w-full max-w-[440px] h-auto object-contain rounded-2xl animate-float drop-shadow-[0_18px_35px_rgba(57,255,122,0.35)] transition-transform duration-300 group-hover:scale-[1.04]" />
+              <div id="heroLogoFallback" class="hidden flex-col items-center justify-center py-6 text-center w-full">
+                <svg viewBox="0 0 420 150" class="w-full max-w-[380px] animate-float drop-shadow-[0_14px_28px_rgba(57,255,122,0.45)]" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="slimeGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#4ade80"/>
+                      <stop offset="100%" stop-color="#06b6d4"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M32 76 C14 42, 62 12, 118 28 C165 10, 255 10, 305 26 C362 12, 408 48, 392 84 C405 118, 355 142, 300 126 C248 142, 170 140, 118 128 C64 144, 16 116, 32 76 Z" fill="#16a34a" opacity="0.28" stroke="#4ade80" stroke-width="3"/>
+                  <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="url(#slimeGrad)" stroke="#052e16" stroke-width="6" paint-order="stroke" font-family="Outfit, sans-serif" font-weight="900" font-size="74" letter-spacing="4">TIMMY</text>
+                </svg>
+                <p class="font-mono text-[11px] text-gray-400 mt-2">Save <span class="text-slime-400">timmy-logo.png</span> next to this file or upload in <span class="text-cyan-400">Admin</span></p>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-3 gap-2.5 pt-4 border-t border-white/[0.07]">
+              <div class="bg-obsidian-900/90 rounded-xl p-2.5 text-center border border-white/[0.05]">
+                <div class="font-display font-bold text-white text-sm">Moderator</div>
+                <div class="font-mono text-[10px] text-slime-400">3 Roblox Games</div>
+              </div>
+              <div class="bg-obsidian-900/90 rounded-xl p-2.5 text-center border border-white/[0.05]">
+                <div class="font-display font-bold text-white text-sm">QA Tester</div>
+                <div class="font-mono text-[10px] text-cyan-400">5+ Titles Tested</div>
+              </div>
+              <div class="bg-obsidian-900/90 rounded-xl p-2.5 text-center border border-white/[0.05]">
+                <div class="font-display font-bold text-white text-sm">Beginner Dev</div>
+                <div class="font-mono text-[10px] text-amber-300">Not For Hire</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Games & Teams Section -->
-    <section id="games">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <div class="section-kicker">// Portfolio &amp; Live Experience Data</div>
-            <h2 class="section-title">Experiences I test &amp; moderate.</h2>
-            <p class="section-sub">
-              Live CCU and lifetime visits fetched straight from Roblox, refreshed every two minutes.
-            </p>
+    <!-- ==================== FEATURED GAME (ROTATES DAILY) ==================== -->
+    <section id="featured-game" class="scroll-mt-24 reveal">
+      <div class="mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-slime-400 mb-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Changes Every Day &bull; <span id="rotationCountdown">Next in --:--:--</span>
           </div>
-
-          <div class="live-sync-pill">
-            <span class="pulse-dot"></span>
-            <span id="sync-status">Syncing live stats...</span>
-            <button type="button" class="refresh-btn" id="manual-refresh">Refresh</button>
-          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Featured Game
+          </h2>
         </div>
+        <a id="featPlayBtn" href="#" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slime-500 text-obsidian-950 font-display font-bold text-sm hover:bg-slime-400 transition-all shadow-lg shadow-slime-500/25 btn-shine sfx-hover sfx-click w-fit">
+          <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+          <span>Play Featured Game</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
 
-        <div class="games-grid">
-
-          <!-- Card 1: ROB IT -->
-          <article class="game-card" data-place-id="96168869671905">
-            <div class="game-thumb-wrap">
-              <img
-                id="thumb-robit"
-                src="./rob-it.jpg"
-                alt="ROB IT Roblox Game Thumbnail"
-                class="game-thumb"
-                onerror="this.onerror=null; this.src='https://tr.rbxcdn.com/180DAY-c3f6764d7313a7e41b77dd6ad44e07bc/500/280/Image/Jpeg/noFilter';"
-              />
-              <span class="role-badge">Game Tester</span>
-              <span class="live-chip">
-                <span class="pulse-dot" style="width:6px;height:6px;"></span>
-                LIVE
-              </span>
-            </div>
-
-            <div class="game-body">
-              <h3 class="game-title">ROB IT</h3>
-              <p class="game-desc">
-                High-stakes stealth &amp; heist experience—pick your mission, break in, steal the loot, and evade the guards. Actively playtested for gameplay polish, collision/map exploits, and mission flow.
-              </p>
-
-              <div class="stats-row">
-                <div class="stat-box">
-                  <div class="stat-label">Real-Time CCU</div>
-                  <div class="stat-value neon" id="ccu-96168869671905">2,418</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label">Total Visits</div>
-                  <div class="stat-value" id="visits-96168869671905">314.8M+</div>
-                </div>
+      <div class="pro-card rounded-3xl border border-slime-400/30 bg-gradient-to-br from-obsidian-850/95 via-obsidian-900/95 to-slime-950/20 p-6 sm:p-8 shadow-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 relative group">
+            <div class="relative rounded-2xl overflow-hidden border border-white/10 aspect-video bg-obsidian-950 shadow-xl">
+              <img id="featBanner" src="" alt="Featured Game" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 hidden" />
+              <div id="featFallback" class="w-full h-full bg-gradient-to-br from-emerald-950 via-obsidian-900 to-cyan-950 flex flex-col items-center justify-center p-6">
+                <i data-lucide="gamepad-2" class="w-12 h-12 text-slime-400 mb-2"></i>
+                <span id="featFallbackTitle" class="font-display text-2xl sm:text-3xl font-black text-white text-center">FEATURED GAME</span>
               </div>
-
-              <a
-                href="https://www.roblox.com/games/96168869671905/ROB-IT"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="game-link-btn"
-              >
-                Play ROB IT on Roblox ↗
-              </a>
-            </div>
-          </article>
-
-          <!-- Card 2: Break a Brainrot Egg! -->
-          <article class="game-card" data-place-id="119271610514030">
-            <div class="game-thumb-wrap">
-              <img
-                id="thumb-brainrot"
-                src="./brainrot-egg.jpg"
-                alt="Break a Brainrot Egg Roblox Game Thumbnail"
-                class="game-thumb"
-                onerror="this.onerror=null; this.src='https://tr.rbxcdn.com/180DAY-809ee5878b0ee380f7f4f237b4b1a33d/768/432/Image/Webp/noFilter';"
-              />
-              <span class="role-badge">Discord Moderator</span>
-              <span class="live-chip">
-                <span class="pulse-dot" style="width:6px;height:6px;"></span>
-                LIVE
-              </span>
-            </div>
-
-            <div class="game-body">
-              <h3 class="game-title">Break a Brainrot Egg!</h3>
-              <p class="game-desc">
-                Viral incremental simulator where players crack Lucky Eggs, collect rare Brainrots, level up income, and rebirth. Moderating the official Discord community, live Admin Abuse events, and player tickets.
-              </p>
-
-              <div class="stats-row">
-                <div class="stat-box">
-                  <div class="stat-label">Real-Time CCU</div>
-                  <div class="stat-value neon" id="ccu-119271610514030">6,199</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label">Total Visits</div>
-                  <div class="stat-value" id="visits-119271610514030">160.5M+</div>
-                </div>
+              <div class="absolute top-3 left-3 flex items-center gap-2 bg-obsidian-950/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-slime-400/40">
+                <span class="w-2 h-2 rounded-full bg-slime-400 animate-ping"></span>
+                <span id="featRoleBadge" class="font-mono text-[11px] font-bold text-slime-400">DAILY SPOTLIGHT</span>
               </div>
-
-              <a
-                href="https://www.roblox.com/games/119271610514030/Break-a-Brainrot-Egg"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="game-link-btn"
-              >
-                Play Break a Brainrot Egg ↗
-              </a>
+              <img id="featIcon" src="" alt="Featured Icon" class="hidden absolute bottom-3 left-3 w-14 h-14 rounded-xl border-2 border-slime-400 shadow-lg object-cover bg-obsidian-900" />
             </div>
-          </article>
+          </div>
 
-          <!-- Card 3: WAVE BYTE GAMES (Testing Team - no image or link) -->
-          <article class="game-card">
-            <div class="game-thumb-wrap">
-              <div class="wavebyte-banner">
-                <div class="wavebyte-emblem" aria-hidden="true">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>
-                    <path d="M2 17c2-4 4-4 6 0s4 4 6 0 4-4 6 0" opacity="0.5"/>
-                  </svg>
-                </div>
-                <div class="wavebyte-title-art">WAVE <span>BYTE</span> GAMES</div>
-              </div>
-              <span class="role-badge">QA Testing Team</span>
+          <div class="lg:col-span-6 space-y-5">
+            <div>
+              <span class="font-mono text-xs text-cyan-400 uppercase tracking-wider">Today's Spotlight</span>
+              <h3 id="featTitle" class="font-display text-3xl font-black text-white mt-1">Loading...</h3>
             </div>
-
-            <div class="game-body">
-              <h3 class="game-title">WAVE BYTE GAMES</h3>
-              <p class="game-desc">
-                Active QA Tester inside the <strong>Wave Byte Games</strong> testing team—the studio behind hit Roblox titles like <strong>Jump for Animals</strong> and more. Focused on pre-release update testing, bug hunting, and gameplay balance.
-              </p>
-
-              <div class="team-tags">
-                <span class="team-tag">Jump for Animals</span>
-                <span class="team-tag">&amp; More Titles</span>
-                <span class="team-tag">Pre-Update QA</span>
-                <span class="team-tag">Bug Reports</span>
+            <p id="featDesc" class="text-gray-300 leading-relaxed"></p>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-obsidian-950/80 border border-white/[0.07] rounded-xl p-3.5">
+                <div class="font-mono text-[10px] uppercase text-gray-400">Live CCU</div>
+                <div id="featCCU" class="font-display text-xl font-bold text-slime-400 mt-0.5">--</div>
               </div>
-
-              <div class="team-status-note">
-                Internal QA Testing Team • Private Builds
+              <div class="bg-obsidian-950/80 border border-white/[0.07] rounded-xl p-3.5">
+                <div class="font-mono text-[10px] uppercase text-gray-400">Total Visits</div>
+                <div id="featVisits" class="font-display text-xl font-bold text-white mt-0.5">--</div>
+              </div>
+              <div class="bg-obsidian-950/80 border border-white/[0.07] rounded-xl p-3.5">
+                <div class="font-mono text-[10px] uppercase text-gray-400">My Role</div>
+                <div id="featRoleText" class="font-display text-base font-bold text-cyan-400 mt-1">--</div>
               </div>
             </div>
-          </article>
-
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Portals-style 3-Pillar Section -->
-    <section id="workflow">
-      <div class="container">
-        <div class="pillars-wrap">
-          <div class="section-kicker">// How I Work</div>
-          <h2 class="section-title">Sharp eyes. Safe communities.</h2>
-          <p class="section-sub">
-            Whether it’s breaking mechanics before launch or keeping thousands of Discord members in check during update drops.
+    <!-- ==================== GAME TESTING & MODERATION PORTFOLIO ==================== -->
+    <section id="qa-moderation" class="scroll-mt-24 space-y-8 reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <div class="font-mono text-slime-400 text-xs font-bold uppercase tracking-widest">// Game Roster</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-1">
+            Moderation &amp; QA Testing Portfolio
+          </h2>
+          <p class="text-gray-400 mt-2 max-w-xl text-sm sm:text-base">
+            Thumbnails, <strong class="text-slime-400">live CCU</strong>, and <strong class="text-cyan-300">total visits</strong> are pulled directly from each game's Roblox link.
           </p>
+        </div>
 
-          <div class="pillars-grid">
-            <div class="pillar-card">
-              <div class="pillar-num">01 // TEST</div>
-              <h3 class="pillar-title">Break.</h3>
-              <p class="pillar-desc">
-                Stress-testing new updates, reproducing edge-case bugs, checking progression &amp; economy balance, and writing clear reports devs can fix fast.
-              </p>
-            </div>
-
-            <div class="pillar-card">
-              <div class="pillar-num">02 // MODERATE</div>
-              <h3 class="pillar-title">Protect.</h3>
-              <p class="pillar-desc">
-                Keeping Discord servers clean, fair, and scam-free—handling tickets, enforcing rules calmly, and managing heavy traffic during Admin Abuse &amp; live events.
-              </p>
-            </div>
-
-            <div class="pillar-card">
-              <div class="pillar-num">03 // SUPPORT</div>
-              <h3 class="pillar-title">Elevate.</h3>
-              <p class="pillar-desc">
-                Acting as the bridge between players and developers by surfacing community feedback, patch-day issues, and ideas that keep players coming back.
-              </p>
-            </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="syncGamesBtn" type="button" class="px-3.5 py-2 rounded-xl bg-obsidian-850 border border-white/10 hover:border-slime-400/50 text-xs font-mono text-slime-400 flex items-center gap-1.5 cursor-pointer sfx-click">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Live CCU
+          </button>
+          <div class="flex flex-wrap gap-2 bg-obsidian-900/90 p-1.5 rounded-2xl border border-white/10 w-fit">
+            <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs font-mono font-bold bg-slime-500 text-obsidian-950 transition-all cursor-pointer sfx-click">All</button>
+            <button data-filter="moderator" class="filter-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-gray-300 hover:text-white transition-all cursor-pointer sfx-click">Moderator</button>
+            <button data-filter="tester" class="filter-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-gray-300 hover:text-white transition-all cursor-pointer sfx-click">QA Tester</button>
           </div>
         </div>
       </div>
+
+      <!-- Dynamic Game Cards Grid -->
+      <div id="qaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- Contact Section -->
-    <section id="Contact">
-      <div class="container">
-        <div class="contact-card">
-          <div class="contact-text">
-            <div class="section-kicker">// Get In Touch</div>
-            <h2>Need a reliable QA tester or mod?</h2>
-            <p>
-              Reach out directly on Discord or check out my Roblox profile. Always down to help test upcoming updates or moderate growing communities.
+    <!-- ==================== ABOUT & BEGINNER DEV NOTICE ==================== -->
+    <section id="about" class="scroll-mt-24 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6 space-y-5">
+          <div class="font-mono text-slime-400 text-xs font-bold uppercase tracking-widest">// About Timmy</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Focused on QA testing &amp; safe, fun communities.
+          </h2>
+          <p class="text-gray-400 leading-relaxed">
+            My main strength is helping Roblox studios keep their games clean, balanced, and bug-free through active <strong class="text-white">QA Testing</strong> and <strong class="text-white">Game Moderation</strong>.
+          </p>
+          <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex items-start gap-3">
+            <i data-lucide="info" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5"></i>
+            <p class="text-sm text-amber-100/90 leading-relaxed">
+              <strong class="text-amber-300">Note for Developers:</strong> I am a <strong>beginner developer</strong> learning coding as a hobby and <strong>do not need hiring</strong> for development work. Reach out to me for QA testing or moderation!
             </p>
           </div>
 
-          <div class="social-buttons">
-            <a
-              id="discord-profile-btn"
-              href="https://discord.com/app"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="profile-btn profile-btn-discord"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-              </svg>
-              <span>
-                Discord Profile
-                <span class="handle-sub">@vm1th</span>
-              </span>
-            </a>
+          <div class="grid grid-cols-3 gap-4 pt-2">
+            <div class="pro-card p-5 rounded-2xl text-center sfx-hover">
+              <div class="font-display text-2xl sm:text-3xl font-black text-white"><span id="totalLiveCCU">--</span></div>
+              <p class="font-mono text-[11px] text-slime-400 mt-1 uppercase">Total Live CCU</p>
+            </div>
+            <div class="pro-card p-5 rounded-2xl text-center sfx-hover">
+              <div class="font-display text-2xl sm:text-3xl font-black text-cyan-400"><span id="totalVisitsStat">--</span></div>
+              <p class="font-mono text-[11px] text-gray-400 mt-1 uppercase">Combined Visits</p>
+            </div>
+            <div class="pro-card p-5 rounded-2xl text-center sfx-hover">
+              <div class="font-display text-2xl sm:text-3xl font-black text-slime-400"><span id="gamesCountStat">7</span></div>
+              <p class="font-mono text-[11px] text-gray-400 mt-1 uppercase">Games Staffed</p>
+            </div>
+          </div>
+        </div>
 
-            <a
-              id="roblox-profile-btn"
-              href="https://www.roblox.com/search/users?keyword=varid2013"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="profile-btn profile-btn-roblox"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M5.164 0L.16 18.928 18.836 24 23.84 5.072 5.164 0zm8.747 14.23l-4.14-1.094 1.094-4.14 4.14 1.094-1.094 4.14z"/>
-              </svg>
-              <span>
-                Roblox Profile
-                <span class="handle-sub">@varid2013</span>
-              </span>
-            </a>
+        <div class="lg:col-span-6">
+          <div class="pro-card p-7 rounded-3xl border border-slime-500/20 bg-obsidian-900/90 shadow-2xl sfx-hover">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-slime-400"></span>
+                <span class="font-mono text-xs text-gray-400 ml-2">timmy.profile.json</span>
+              </div>
+              <span class="font-mono text-[11px] text-slime-400 bg-slime-500/10 px-2.5 py-0.5 rounded-md">VERIFIED</span>
+            </div>
+            <div class="space-y-2.5 font-mono text-sm leading-relaxed">
+              <p><span class="text-cyan-400">const</span> <span class="text-slime-400">timmy</span> = {</p>
+              <p class="pl-5 text-gray-300">discord: <span class="text-amber-300">"vm1th"</span>,</p>
+              <p class="pl-5 text-gray-300">robloxId: <span class="text-cyan-300">1214487291</span>,</p>
+              <p class="pl-5 text-gray-300">primaryRoles: [<span class="text-amber-300">"Moderator"</span>, <span class="text-amber-300">"QA Tester"</span>],</p>
+              <p class="pl-5 text-gray-300">devLevel: <span class="text-amber-300">"Beginner (Hobby Only)"</span>,</p>
+              <p class="pl-5 text-gray-300">openForDevHire: <span class="text-rose-400">false</span>,</p>
+              <p class="pl-5 text-gray-300">openForQAAndMod: <span class="text-slime-400">true</span></p>
+              <p>};</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- ==================== CONTACT & LIVE ROBLOX AVATAR (NO GITHUB) ==================== -->
+    <section id="contact" class="scroll-mt-24 reveal">
+      <div class="pro-card rounded-3xl p-7 sm:p-12 border border-slime-500/25 bg-obsidian-900/90">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div class="lg:col-span-5 space-y-5">
+            <div>
+              <span class="font-mono text-slime-400 text-xs font-bold uppercase tracking-widest">// Get In Touch</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-1">Contact Timmy</h2>
+              <p class="text-gray-400 text-sm leading-relaxed mt-2">
+                Need a reliable QA tester or moderator for your Roblox game? Spot my live avatar below so you always know it's me in-game!
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-obsidian-950/90 border border-slime-400/30 p-4 space-y-4 shadow-lg shadow-slime-500/10">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span id="rbxPresenceDot" class="w-2.5 h-2.5 rounded-full bg-gray-500"></span>
+                  <span id="rbxPresenceText" class="font-mono text-[11px] uppercase tracking-wider text-gray-300">Syncing Live Avatar...</span>
+                </div>
+                <button id="refreshAvatarBtn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-[11px] font-mono text-slime-400 transition-colors cursor-pointer sfx-click">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i> Sync Live
+                </button>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-b from-slime-500/15 to-obsidian-900 border border-slime-400/40 overflow-hidden shrink-0 flex items-center justify-center">
+                  <img id="rbxFullAvatar" src="" alt="Timmy Live Roblox Avatar" class="w-full h-full object-contain hidden" />
+                  <div id="rbxAvatarFallback" class="flex flex-col items-center text-center p-2">
+                    <i data-lucide="user" class="w-8 h-8 text-slime-400"></i>
+                    <span class="font-mono text-[9px] text-gray-400 mt-1">ID: 1214487291</span>
+                  </div>
+                </div>
+
+                <div class="flex-1 min-w-0 space-y-2">
+                  <div class="flex items-center gap-2.5">
+                    <img id="rbxHeadshot" src="" alt="Headshot" class="w-9 h-9 rounded-full border border-slime-400/60 bg-obsidian-800 hidden object-cover" />
+                    <div class="min-w-0">
+                      <div id="rbxDisplayName" class="font-display font-bold text-white text-lg truncate">Timmy</div>
+                      <div id="rbxHandle" class="font-mono text-xs text-cyan-400 truncate">User #1214487291</div>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-gray-400 leading-snug">Live concurrent Roblox avatar &mdash; auto-updates with my current outfit.</p>
+                  <a href="https://www.roblox.com/users/1214487291/profile" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-slime-400 hover:underline sfx-click">
+                    <span>View Roblox Profile</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                  </a>
+                </div>
+              </div>
+              <div id="rbxLastSynced" class="font-mono text-[10px] text-gray-500 text-right">Auto-syncs every 45s</div>
+            </div>
+
+            <button type="button" id="copyDiscordBtn" class="w-full text-left flex items-center justify-between p-4 rounded-xl bg-obsidian-850/90 hover:bg-slime-950/30 border border-white/[0.06] hover:border-slime-400/40 transition-colors cursor-pointer sfx-hover sfx-click">
+              <div class="flex items-center gap-3">
+                <i data-lucide="message-square" class="w-5 h-5 text-slime-400"></i>
+                <div>
+                  <div class="font-mono text-[11px] text-gray-400">Discord (Click to Copy)</div>
+                  <div class="text-base font-bold text-white">vm1th</div>
+                </div>
+              </div>
+              <span id="discordCopiedBadge" class="font-mono text-[11px] text-slime-400 opacity-0 transition-opacity">COPIED!</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col justify-center">
+            <form id="contactForm" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-mono text-xs text-gray-400 mb-1.5">Your Name / Studio</label>
+                  <input id="msgSender" type="text" required placeholder="Studio or Player Name" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-slime-400 transition-colors" />
+                </div>
+                <div>
+                  <label class="block font-mono text-xs text-gray-400 mb-1.5">Your Discord or Email</label>
+                  <input id="msgContact" type="text" required placeholder="username or email@example.com" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-slime-400 transition-colors" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-mono text-xs text-gray-400 mb-1.5">Inquiry Type (Not open for Dev Hiring)</label>
+                <select id="msgType" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-slime-400 transition-colors">
+                  <option>Game QA / Testing Role</option>
+                  <option>Game / Community Moderation</option>
+                  <option>Report a Player or Bug</option>
+                  <option>General Hello / Question</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-mono text-xs text-gray-400 mb-1.5">Message</label>
+                <textarea id="msgBody" rows="5" required placeholder="Tell Timmy about your Roblox game, testing schedule, or moderation needs..." class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-slime-400 transition-colors"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-4 rounded-xl font-display font-bold bg-gradient-to-r from-slime-500 to-cyan-500 text-obsidian-950 shadow-lg shadow-slime-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer btn-shine sfx-hover">
+                <span>Send Message to Timmy</span>
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+              <p id="formSuccessMsg" class="hidden font-mono text-xs text-slime-400 text-center pt-1">
+                Message sent! Timmy can view it in the Admin Portal.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <div class="brand" style="margin-bottom:12px;">
-            <span class="brand-fallback" style="font-size:1.25rem;">⚡ TIMMY</span>
-          </div>
-          <p style="color: var(--text-muted); font-size:0.88rem; line-height:1.6; max-width:340px;">
-            Roblox Game Tester &amp; Discord Moderator helping studios ship cleaner experiences and maintain strong communities.
-          </p>
-        </div>
-
-        <div class="footer-col">
-          <h4>Explore</h4>
-          <ul>
-            <li><a href="#games">Games &amp; Teams</a></li>
-            <li><a href="#workflow">What I Do</a></li>
-            <li><a href="#Contact">Contact</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Connect</h4>
-          <ul>
-            <li><a href="#Contact" onclick="document.getElementById('discord-profile-btn').click(); return false;">Discord (vm1th)</a></li>
-            <li><a id="footer-roblox-link" href="https://www.roblox.com/search/users?keyword=varid2013" target="_blank" rel="noopener noreferrer">Roblox (varid2013)</a></li>
-          </ul>
-        </div>
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-white/[0.07] bg-obsidian-950 py-10 mt-10">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-gray-400">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-slime-400"></span>
+        <p>&copy; 2026 TIMMY &bull; Discord: vm1th</p>
       </div>
-
-      <div class="footer-bottom">
-        <span>© <span id="year"></span> TIMMY Portfolio. Built for Roblox QA &amp; Moderation.</span>
-        <span>Live stats synced via Roblox API</span>
+      <div class="flex items-center gap-6">
+        <a href="#announcements" class="hover:text-slime-400 transition-colors sfx-hover">Announcements</a>
+        <a href="#featured-game" class="hover:text-slime-400 transition-colors sfx-hover">Featured Game</a>
+        <a href="#qa-moderation" class="hover:text-slime-400 transition-colors sfx-hover">Games</a>
+        <a href="https://www.roblox.com/users/1214487291/profile" target="_blank" rel="noopener" class="hover:text-slime-400 transition-colors sfx-hover">Roblox</a>
+        <button id="openAdminFooter" type="button" class="text-gray-400 hover:text-slime-400 transition-colors flex items-center gap-1 cursor-pointer sfx-click">
+          <i data-lucide="lock" class="w-3 h-3"></i> Admin
+        </button>
       </div>
     </div>
   </footer>
 
-  <div id="toast" class="toast"></div>
+  <!-- ==================== ADMIN MODAL (INBOX + ANNOUNCEMENTS + GAME LINKS) ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-obsidian-900 border border-slime-400/35 shadow-2xl p-6 sm:p-8 space-y-6">
 
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-slime-500/15 border border-slime-400/40 flex items-center justify-center text-slime-400">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-xl font-bold text-white">Timmy Admin Portal</h3>
+            <p class="font-mono text-[11px] text-gray-400">Announcements &bull; Inbox &bull; Game Links &amp; Logo</p>
+          </div>
+        </div>
+        <button id="closeAdminBtn" type="button" class="p-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gray-300 cursor-pointer sfx-click">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Password Gate -->
+      <form id="adminLoginForm" class="space-y-4 py-4">
+        <label class="block font-mono text-xs text-gray-300">Enter Admin Password</label>
+        <div class="flex gap-3">
+          <input id="adminPasswordInput" type="password" required placeholder="Enter password..."
+                 class="flex-1 bg-obsidian-950 border border-white/15 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-slime-400" />
+          <button type="submit" class="px-6 py-3 rounded-xl font-display font-bold bg-slime-500 text-obsidian-950 hover:bg-slime-400 transition-colors cursor-pointer">
+            Unlock
+          </button>
+        </div>
+        <p id="adminErrorMsg" class="hidden font-mono text-xs text-rose-400">Incorrect password. Access denied.</p>
+      </form>
+
+      <!-- Unlocked Dashboard -->
+      <div id="adminDashboard" class="hidden space-y-6">
+        <!-- Admin Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
+          <button data-admin-tab="announcementsTab" class="admin-tab-btn px-4 py-2 rounded-xl bg-slime-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer">Announcements</button>
+          <button data-admin-tab="inboxTab" class="admin-tab-btn px-4 py-2 rounded-xl bg-obsidian-800 text-gray-300 font-mono text-xs font-bold cursor-pointer">Messages Inbox</button>
+          <button data-admin-tab="gamesLogoTab" class="admin-tab-btn px-4 py-2 rounded-xl bg-obsidian-800 text-gray-300 font-mono text-xs font-bold cursor-pointer">Game Links &amp; Logo</button>
+        </div>
+
+        <!-- TAB 1: ANNOUNCEMENTS -->
+        <div id="announcementsTab" class="admin-tab-panel space-y-5">
+          <form id="announcementForm" class="rounded-2xl bg-obsidian-950/90 border border-cyan-400/30 p-4 space-y-3">
+            <h4 class="font-display font-bold text-white text-sm">Post a New Announcement</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="annTitle" type="text" required placeholder="Announcement title..." class="sm:col-span-2 bg-obsidian-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-slime-400" />
+              <select id="annTag" class="bg-obsidian-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-slime-400">
+                <option value="Update">Update</option>
+                <option value="QA Status">QA Status</option>
+                <option value="Moderation">Moderation</option>
+                <option value="Important">Important</option>
+              </select>
+            </div>
+            <textarea id="annBody" rows="3" required placeholder="Write your announcement message..." class="w-full bg-obsidian-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-slime-400"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label class="flex items-center gap-2 text-xs font-mono text-gray-300 cursor-pointer">
+                <input id="annPinned" type="checkbox" class="accent-slime-400" /> Pin to top
+              </label>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-slime-500 to-cyan-500 text-obsidian-950 font-display font-bold text-xs cursor-pointer">
+                Publish Announcement
+              </button>
+            </div>
+          </form>
+          <div id="adminAnnouncementsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TAB 2: MESSAGES INBOX -->
+        <div id="inboxTab" class="admin-tab-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button data-inbox-filter="all" class="inbox-filter-btn px-3 py-1.5 rounded-lg bg-slime-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer">All</button>
+              <button data-inbox-filter="unread" class="inbox-filter-btn px-3 py-1.5 rounded-lg bg-obsidian-800 text-gray-300 font-mono text-xs font-bold cursor-pointer">Unread</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="inboxSearch" type="text" placeholder="Search messages..." class="bg-obsidian-950 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-slime-400" />
+              <button id="exportMsgsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-cyan-300 font-mono text-xs cursor-pointer">Export JSON</button>
+              <button id="clearMsgsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-mono text-xs cursor-pointer">Clear All</button>
+            </div>
+          </div>
+          <div id="adminMessagesList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 3: GAME LINKS, LOGO & WEBHOOK -->
+        <div id="gamesLogoTab" class="admin-tab-panel hidden space-y-5">
+          <!-- Logo Uploader -->
+          <div class="rounded-2xl bg-obsidian-950/90 border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 class="font-display font-bold text-white text-sm">Upload Your Timmy Logo</h4>
+              <p class="text-xs text-gray-400">Pick your logo file from your device so it shows immediately in the Navbar &amp; Hero.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="px-3.5 py-2 rounded-xl bg-slime-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer">
+                Choose Image <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="resetLogoBtn" type="button" class="px-3 py-2 rounded-xl bg-obsidian-800 text-gray-300 font-mono text-xs cursor-pointer">Reset</button>
+            </div>
+          </div>
+
+          <!-- Discord Webhook -->
+          <div class="rounded-2xl bg-obsidian-950/90 border border-white/10 p-4 space-y-2">
+            <h4 class="font-display font-bold text-white text-sm">Discord Webhook URL (Optional)</h4>
+            <p class="text-xs text-gray-400">Forwards Contact messages and Admin Announcements straight to your Discord channel.</p>
+            <div class="flex gap-2">
+              <input id="webhookInput" type="url" placeholder="https://discord.com/api/webhooks/..." class="flex-1 bg-obsidian-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+              <button id="saveWebhookBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer">Save</button>
+            </div>
+          </div>
+
+          <!-- Edit / Add Game Links for Live Thumbnails, CCU & Visits -->
+          <div class="rounded-2xl bg-obsidian-950/90 border border-white/10 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-display font-bold text-white text-sm">Game Links (Auto-Fetch Thumbnails, CCU &amp; Visits)</h4>
+                <p class="text-xs text-gray-400">Paste any Roblox game URL to load its thumbnail &amp; live stats.</p>
+              </div>
+              <button id="resetGamesBtn" type="button" class="px-3 py-1.5 rounded-lg bg-obsidian-800 text-gray-300 font-mono text-[11px] cursor-pointer">Reset Defaults</button>
+            </div>
+            <div id="adminGamesEditor" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPTS ==================== -->
   <script>
-    // =========================================================
-    // CONFIG — Easy customization in one spot
-    // =========================================================
-    const CONFIG = {
-      // Save your TIMMY logo in the same folder as "timmy-logo.png"
-      // OR paste a direct image URL here (e.g. from Discord/Imgur):
-      timmyLogoUrl: "./timmy-logo.png",
-      robItImageUrl: "./rob-it.jpg",
-      brainrotEggImageUrl: "./brainrot-egg.jpg",
-      discordUsername: "vm1th",
-      discordUserId: "", // Optional numeric Discord ID for direct profile URL
-      robloxUsername: "varid2013"
+    const TIMMY_CONFIG = {
+      robloxUserId: 1214487291,
+      discordTag: "vm1th",
+      adminPass: "thebestboy1979A"
     };
 
-    const GAMES = [
+    const DEFAULT_GAMES = [
       {
-        placeId: "96168869671905",
-        name: "ROB IT",
-        fallbackCcu: 2418,
-        fallbackVisits: 314800000
+        id: "jump-for-cases",
+        title: "Jump for Cases",
+        url: "https://www.roblox.com/games/93545804988403/Jump-for-Cases",
+        roles: ["moderator"],
+        roleLabel: "Moderator",
+        desc: "Enforcing fair play, assisting players, and keeping public lobbies clean and exploiter-free.",
+        accent: "slime"
       },
       {
-        placeId: "119271610514030",
-        name: "Break a Brainrot Egg!",
-        fallbackCcu: 6199,
-        fallbackVisits: 160500000
+        id: "break-a-brainrot-egg",
+        title: "Break a Brainrot Egg",
+        url: "https://www.roblox.com/games/119271610514030/Break-a-Brainrot-Egg",
+        roles: ["moderator"],
+        roleLabel: "Moderator",
+        desc: "Handling player reports, moderating community chat, and stopping exploiters to protect the community.",
+        accent: "violet"
+      },
+      {
+        id: "tap-breakers",
+        title: "Tap Breakers",
+        url: "https://www.roblox.com/games/98336468276527/Tap-Breakers",
+        roles: ["moderator", "tester"],
+        roleLabel: "Mod & QA Tester",
+        desc: "Dual role testing new updates and mechanics before release while actively moderating players.",
+        accent: "slime"
+      },
+      {
+        id: "rob-it",
+        title: "ROB IT",
+        url: "https://www.roblox.com/games/96168869671905/ROB-IT",
+        roles: ["tester"],
+        roleLabel: "QA Tester",
+        desc: "Testing core gameplay loops, inventory verification, exploit checks, and economy balance.",
+        accent: "cyan"
+      },
+      {
+        id: "anime-rider",
+        title: "Anime Rider",
+        url: "https://www.roblox.com/games/79732892657409/Anime-Rider",
+        roles: ["tester"],
+        roleLabel: "QA Tester",
+        desc: "Testing ride mechanics, combat loops, cross-platform UI scaling, and reporting hitbox/latency issues.",
+        accent: "rose"
+      },
+      {
+        id: "jump-for-animals",
+        title: "Jump for Animals",
+        url: "https://www.roblox.com/games/126870639873289/Jump-for-Animals",
+        roles: ["tester"],
+        roleLabel: "QA Tester",
+        desc: "Active regression and mechanic testing, catching physics anomalies, progression bugs, and pre-deploy issues.",
+        accent: "emerald"
+      },
+      {
+        id: "speed-folk-escape",
+        title: "+1 Speed Folk Escape",
+        url: "",
+        roles: ["tester"],
+        roleLabel: "QA Tester (Completed)",
+        desc: "Audited speed scaling balance, obstacle collision hitboxes, and leaderboard sync speed.",
+        accent: "indigo"
       }
     ];
 
-    document.getElementById("year").textContent = new Date().getFullYear();
+    const GAMES_KEY = 'timmy_games_v2';
+    const ANN_KEY = 'timmy_announcements_v1';
+    const MSG_KEY = 'timmy_admin_messages_v1';
+    const WEBHOOK_KEY = 'timmy_discord_webhook';
 
-    // Smart logo loader: tries configured URL + common local filenames before falling back to SVG
-    function setupLogoFallback(imgEl, fallbackEl) {
-      const candidates = [
-        CONFIG.timmyLogoUrl,
-        "./timmy-logo.png",
-        "./timmy-logo.jpg",
-        "./timmy.png",
-        "./logo.png",
-        "./TIMMY.png"
+    const getGames = () => JSON.parse(localStorage.getItem(GAMES_KEY) || 'null') || structuredClone(DEFAULT_GAMES);
+    const saveGames = list => localStorage.setItem(GAMES_KEY, JSON.stringify(list));
+
+    const extractPlaceId = (url) => {
+      if (!url) return null;
+      const m = String(url).match(/roblox\.com\/games\/(\d+)/i) || String(url).match(/^(\d{6,})$/);
+      return m ? m[1] : null;
+    };
+
+    const formatCompact = (num) => {
+      if (num == null || isNaN(num)) return '--';
+      if (num >= 1e9) return (num / 1e9).toFixed(1) + 'B+';
+      if (num >= 1e6) return (num / 1e6).toFixed(1) + 'M+';
+      if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
+      return num.toLocaleString();
+    };
+
+    const escapeHtml = str => String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+
+    lucide.createIcons();
+
+    // =========================================================================
+    // 1. LOGO LOADER
+    // =========================================================================
+    function applyLogoImages() {
+      const src = localStorage.getItem('timmy_custom_logo') || 'timmy-logo.png';
+      const navImg = document.getElementById('navLogoImg');
+      const navFb = document.getElementById('navLogoFallback');
+      const heroImg = document.getElementById('heroLogoImg');
+      const heroFb = document.getElementById('heroLogoFallback');
+
+      navImg.src = src;
+      heroImg.src = src;
+      navImg.onload = () => { navImg.classList.remove('hidden'); navFb.classList.add('hidden'); };
+      navImg.onerror = () => { navImg.classList.add('hidden'); navFb.classList.remove('hidden'); };
+      heroImg.onload = () => { heroImg.classList.remove('hidden'); heroFb.classList.add('hidden'); heroFb.classList.remove('flex'); };
+      heroImg.onerror = () => { heroImg.classList.add('hidden'); heroFb.classList.remove('hidden'); heroFb.classList.add('flex'); };
+    }
+    applyLogoImages();
+
+    // =========================================================================
+    // 2. SOUND FX & WHOLESOME BACKGROUND MUSIC
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null, sfxOn = true, musicOn = false, startedOnce = false, timer = null, step = 0;
+      const chords = [
+        [349.23, 440.00, 523.25, 659.25],
+        [392.00, 493.88, 587.33, 659.25],
+        [329.63, 392.00, 493.88, 587.33],
+        [440.00, 523.25, 659.25, 987.77]
       ];
-      let index = 0;
 
-      imgEl.src = candidates[index];
-      imgEl.addEventListener("error", () => {
-        index++;
-        if (index < candidates.length) {
-          imgEl.src = candidates[index];
-        } else {
-          imgEl.style.display = "none";
-          fallbackEl.style.display = fallbackEl.tagName === "SPAN" ? "inline-flex" : "block";
+      function ensureCtx() {
+        if (!ctx && (window.AudioContext || window.webkitAudioContext)) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playTone(freq, dur, type = 'sine', vol = 0.045, slideTo = null) {
+        if (!sfxOn) return;
+        const c = ensureCtx(); if (!c) return;
+        const now = c.currentTime, osc = c.createOscillator(), g = c.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      }
+
+      function playCozy(freq, dur, vol = 0.02) {
+        const c = ensureCtx(); if (!c || !musicOn) return;
+        const now = c.currentTime, osc = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
+        f.type = 'lowpass'; f.frequency.setValueAtTime(950, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(f); f.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + dur + 0.05);
+      }
+
+      function tick() {
+        if (!musicOn) return;
+        const chord = chords[Math.floor(step / 4) % chords.length];
+        if (step % 4 === 0) playCozy(chord[0] / 2, 2.2, 0.024);
+        playCozy(chord[step % 4], 1.15, 0.018);
+        step++;
+      }
+
+      function startMusic() {
+        ensureCtx(); if (musicOn) return;
+        musicOn = true; startedOnce = true;
+        tick(); timer = setInterval(tick, 480);
+        document.getElementById('musicLabel').textContent = 'Music: ON';
+      }
+      function stopMusic() {
+        musicOn = false; clearInterval(timer);
+        document.getElementById('musicLabel').textContent = 'Music: OFF';
+      }
+
+      window.addEventListener('pointerdown', () => { if (!startedOnce) startMusic(); }, { once: true });
+
+      return {
+        toggleSfx() { sfxOn = !sfxOn; if (sfxOn) this.chime(); return sfxOn; },
+        toggleMusic() { musicOn ? stopMusic() : startMusic(); },
+        hover() { playTone(620, 0.045, 'sine', 0.018, 760); },
+        click() { playTone(440, 0.065, 'triangle', 0.045, 220); },
+        chime() {
+          playTone(523.25, 0.14, 'sine', 0.04);
+          setTimeout(() => playTone(659.25, 0.14, 'sine', 0.04), 75);
+          setTimeout(() => playTone(783.99, 0.22, 'sine', 0.045), 150);
         }
-      });
+      };
+    })();
+
+    document.getElementById('musicToggle').addEventListener('click', () => AudioEngine.toggleMusic());
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      const on = AudioEngine.toggleSfx();
+      document.getElementById('soundToggle').classList.toggle('eq-active', on);
+      document.getElementById('soundLabel').textContent = on ? 'SFX: ON' : 'SFX: OFF';
+    });
+
+    // =========================================================================
+    // 3. DAILY FEATURED GAME + LIVE GAME THUMBNAILS, CCU & VISITS
+    // =========================================================================
+    const liveStatsCache = {}; // placeId -> { playing, visits, thumbUrl, iconUrl }
+    let currentFilter = 'all';
+
+    function getDailyFeaturedGame(games) {
+      const linked = games.filter(g => extractPlaceId(g.url));
+      const pool = linked.length ? linked : games;
+      const now = new Date();
+      const localDay = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
+      return pool[localDay % pool.length];
     }
 
-    setupLogoFallback(
-      document.getElementById("nav-logo-img"),
-      document.getElementById("nav-logo-fallback")
-    );
-    setupLogoFallback(
-      document.getElementById("hero-logo-img"),
-      document.getElementById("hero-logo-fallback")
-    );
-
-    if (CONFIG.robItImageUrl) {
-      document.getElementById("thumb-robit").src = CONFIG.robItImageUrl;
+    function updateCountdown() {
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const diff = Math.max(0, Math.floor((tomorrow - now) / 1000));
+      const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const s = String(diff % 60).padStart(2, '0');
+      document.getElementById('rotationCountdown').textContent = `Next in ${h}h ${m}m ${s}s`;
     }
-    if (CONFIG.brainrotEggImageUrl) {
-      document.getElementById("thumb-brainrot").src = CONFIG.brainrotEggImageUrl;
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    function renderGamesAndFeatured() {
+      const games = getGames();
+      document.getElementById('gamesCountStat').textContent = games.length;
+
+      // Render Featured Game of the Day
+      const feat = getDailyFeaturedGame(games);
+      const featPid = extractPlaceId(feat.url);
+      const featStats = featPid ? liveStatsCache[featPid] : null;
+
+      document.getElementById('featTitle').textContent = feat.title;
+      document.getElementById('featFallbackTitle').textContent = feat.title.toUpperCase();
+      document.getElementById('featDesc').textContent = feat.desc;
+      document.getElementById('featRoleBadge').textContent = feat.roleLabel.toUpperCase();
+      document.getElementById('featRoleText').textContent = feat.roleLabel;
+      document.getElementById('featPlayBtn').href = feat.url || '#qa-moderation';
+
+      const featBanner = document.getElementById('featBanner');
+      const featFallback = document.getElementById('featFallback');
+      const featIcon = document.getElementById('featIcon');
+
+      if (featStats?.thumbUrl) {
+        featBanner.src = featStats.thumbUrl;
+        featBanner.classList.remove('hidden');
+        featFallback.classList.add('hidden');
+      } else {
+        featBanner.classList.add('hidden');
+        featFallback.classList.remove('hidden');
+      }
+      if (featStats?.iconUrl) {
+        featIcon.src = featStats.iconUrl;
+        featIcon.classList.remove('hidden');
+      } else {
+        featIcon.classList.add('hidden');
+      }
+
+      document.getElementById('featCCU').textContent = featStats?.playing != null ? featStats.playing.toLocaleString() : 'Syncing...';
+      document.getElementById('featVisits').textContent = featStats?.visits != null ? formatCompact(featStats.visits) : '--';
+
+      // Render Portfolio Grid
+      const grid = document.getElementById('qaGrid');
+      const filtered = games.filter(g => currentFilter === 'all' || g.roles.includes(currentFilter));
+
+      grid.innerHTML = filtered.map(g => {
+        const pid = extractPlaceId(g.url);
+        const st = pid ? liveStatsCache[pid] : null;
+        const ccuText = st?.playing != null ? st.playing.toLocaleString() + ' CCU' : (pid ? 'Syncing CCU...' : 'Link Needed');
+        const visitsText = st?.visits != null ? formatCompact(st.visits) + ' Visits' : (pid ? '-- Visits' : 'Add link in Admin');
+
+        return `
+          <div class="qa-card pro-card rounded-2xl flex flex-col justify-between sfx-hover">
+            <div>
+              <div class="h-44 relative overflow-hidden bg-gradient-to-br from-obsidian-850 via-obsidian-900 to-slime-950/40 flex items-center justify-center border-b border-white/[0.06]">
+                ${st?.thumbUrl
+                  ? `<img src="${escapeHtml(st.thumbUrl)}" alt="${escapeHtml(g.title)}" class="w-full h-full object-cover" />`
+                  : `<div class="flex flex-col items-center text-center px-4">
+                       <i data-lucide="gamepad-2" class="w-10 h-10 text-slime-400 mb-1"></i>
+                       <span class="font-display font-black text-lg text-white">${escapeHtml(g.title.toUpperCase())}</span>
+                     </div>`
+                }
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-obsidian-950/85 text-slime-400 border border-slime-400/40 backdrop-blur-md">
+                  ${escapeHtml(g.roleLabel)}
+                </span>
+                ${st?.iconUrl ? `<img src="${escapeHtml(st.iconUrl)}" alt="" class="absolute bottom-2.5 left-3 w-11 h-11 rounded-xl border border-slime-400/60 bg-obsidian-900 object-cover shadow-md" />` : ''}
+              </div>
+              <div class="p-6">
+                <h3 class="font-display text-xl font-bold text-white mb-2">${escapeHtml(g.title)}</h3>
+                <p class="text-gray-400 text-sm leading-relaxed mb-4">${escapeHtml(g.desc)}</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="bg-obsidian-950/80 border border-white/[0.06] rounded-xl px-3 py-2 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-slime-400 animate-pulse shrink-0"></span>
+                    <span class="font-mono text-xs text-slime-400 font-semibold truncate">${ccuText}</span>
+                  </div>
+                  <div class="bg-obsidian-950/80 border border-white/[0.06] rounded-xl px-3 py-2 flex items-center gap-1.5">
+                    <i data-lucide="eye" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                    <span class="font-mono text-xs text-gray-200 truncate">${visitsText}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="px-6 py-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono">
+              <span class="text-gray-400">${pid ? 'Place #' + pid : 'No Roblox Link Yet'}</span>
+              ${g.url
+                ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener" class="text-cyan-400 hover:underline flex items-center gap-1 sfx-click">Play Game <i data-lucide="external-link" class="w-3 h-3"></i></a>`
+                : `<span class="text-amber-300">Add URL in Admin</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+      bindCardFX();
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 3200);
-    }
+    async function syncAllRobloxGames() {
+      const games = getGames();
+      const placeIds = [...new Set(games.map(g => extractPlaceId(g.url)).filter(Boolean))];
+      if (!placeIds.length) { renderGamesAndFeatured(); return; }
 
-    function formatNumber(num) {
-      return Number(num).toLocaleString("en-US");
-    }
-
-    function formatVisits(visits) {
-      if (visits >= 1_000_000_000) return (visits / 1_000_000_000).toFixed(2) + "B+";
-      if (visits >= 1_000_000) return (visits / 1_000_000).toFixed(1) + "M+";
-      if (visits >= 1_000) return (visits / 1_000).toFixed(1) + "K+";
-      return formatNumber(visits);
-    }
-
-    // Discord button behavior
-    const discordBtn = document.getElementById("discord-profile-btn");
-    if (CONFIG.discordUserId.trim()) {
-      discordBtn.href = `https://discord.com/users/${CONFIG.discordUserId.trim()}`;
-    } else {
-      discordBtn.addEventListener("click", () => {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(CONFIG.discordUsername).catch(() => {});
-        }
-        showToast(`Copied Discord "${CONFIG.discordUsername}"! Opening Discord...`);
-      });
-    }
-
-    // Dynamically resolve Roblox User ID for varid2013
-    async function resolveRobloxProfile() {
       try {
-        const res = await fetch("https://users.roproxy.com/v1/usernames/users", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            usernames: [CONFIG.robloxUsername],
-            excludeBannedUsers: false
-          })
+        // 1. Batch fetch icons for all linked Place IDs
+        const iconRes = await fetch(`https://thumbnails.roproxy.com/v1/places/gameicons?placeIds=${placeIds.join(',')}&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false`);
+        const iconJson = await iconRes.json();
+        (iconJson?.data || []).forEach(item => {
+          const pid = String(item.targetId);
+          liveStatsCache[pid] = { ...(liveStatsCache[pid] || {}), iconUrl: item.imageUrl };
+          if (!liveStatsCache[pid].thumbUrl) liveStatsCache[pid].thumbUrl = item.imageUrl;
         });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (json.data && json.data.length > 0) {
-          const userId = json.data[0].id;
-          const profileUrl = `https://www.roblox.com/users/${userId}/profile`;
-          document.getElementById("roblox-profile-btn").href = profileUrl;
-          document.getElementById("footer-roblox-link").href = profileUrl;
-        }
-      } catch (_) {}
+      } catch {}
+
+      // 2. Resolve Place IDs -> Universe IDs -> Live CCU, Visits & Widescreen Thumbnails
+      const universeMap = {};
+      await Promise.all(placeIds.map(async pid => {
+        try {
+          const res = await fetch(`https://apis.roproxy.com/universes/v1/places/${pid}/universe`);
+          const data = await res.json();
+          if (data?.universeId) universeMap[data.universeId] = pid;
+        } catch {}
+      }));
+
+      const universeIds = Object.keys(universeMap);
+      if (universeIds.length) {
+        try {
+          const [statsRes, thumbRes] = await Promise.all([
+            fetch(`https://games.roproxy.com/v1/games?universeIds=${universeIds.join(',')}`),
+            fetch(`https://thumbnails.roproxy.com/v1/games/multiget/thumbnails?universeIds=${universeIds.join(',')}&countPerUniverse=1&defaults=true&size=768x432&format=Png&isCircular=false`)
+          ]);
+          const statsJson = await statsRes.json();
+          const thumbJson = await thumbRes.json();
+
+          let sumCCU = 0, sumVisits = 0;
+          (statsJson?.data || []).forEach(game => {
+            const pid = universeMap[game.id];
+            if (!pid) return;
+            sumCCU += game.playing || 0;
+            sumVisits += game.visits || 0;
+            liveStatsCache[pid] = { ...(liveStatsCache[pid] || {}), playing: game.playing, visits: game.visits };
+          });
+
+          (thumbJson?.data || []).forEach(entry => {
+            const pid = universeMap[entry.universeId];
+            const url = entry?.thumbnails?.[0]?.imageUrl;
+            if (pid && url) {
+              liveStatsCache[pid] = { ...(liveStatsCache[pid] || {}), thumbUrl: url };
+            }
+          });
+
+          document.getElementById('totalLiveCCU').textContent = sumCCU.toLocaleString();
+          document.getElementById('totalVisitsStat').textContent = formatCompact(sumVisits);
+        } catch {}
+      }
+
+      renderGamesAndFeatured();
     }
 
-    // Fetch live CCU and Visits from Roblox via RoProxy
-    async function fetchLiveGameStats() {
-      const statusEl = document.getElementById("sync-status");
-      statusEl.textContent = "Fetching live Roblox numbers...";
+    document.getElementById('syncGamesBtn').addEventListener('click', () => {
+      syncAllRobloxGames();
+      AudioEngine.chime();
+    });
 
-      let totalCcu = 0;
-      let totalVisits = 0;
-      let liveCount = 0;
-
-      try {
-        const universeEntries = await Promise.all(
-          GAMES.map(async (g) => {
-            const uRes = await fetch(`https://apis.roproxy.com/universes/v1/places/${g.placeId}/universe`);
-            if (!uRes.ok) throw new Error("Universe lookup failed");
-            const uData = await uRes.json();
-            return { ...g, universeId: uData.universeId };
-          })
-        );
-
-        const universeIds = universeEntries.map((g) => g.universeId).join(",");
-        const gamesRes = await fetch(`https://games.roproxy.com/v1/games?universeIds=${universeIds}`);
-        if (!gamesRes.ok) throw new Error("Games fetch failed");
-        const gamesJson = await gamesRes.json();
-
-        universeEntries.forEach((entry) => {
-          const liveGame = gamesJson.data.find((d) => d.id === entry.universeId);
-          const ccuEl = document.getElementById(`ccu-${entry.placeId}`);
-          const visitsEl = document.getElementById(`visits-${entry.placeId}`);
-
-          if (liveGame) {
-            const ccu = liveGame.playing ?? entry.fallbackCcu;
-            const visits = liveGame.visits ?? entry.fallbackVisits;
-            ccuEl.textContent = formatNumber(ccu);
-            visitsEl.textContent = formatVisits(visits);
-            totalCcu += ccu;
-            totalVisits += visits;
-            liveCount++;
-          }
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('active', 'bg-slime-500', 'text-obsidian-950');
+          b.classList.add('text-gray-300');
         });
+        btn.classList.add('active', 'bg-slime-500', 'text-obsidian-950');
+        btn.classList.remove('text-gray-300');
+        currentFilter = btn.dataset.filter;
+        renderGamesAndFeatured();
+      });
+    });
 
-        if (liveCount > 0) {
-          document.getElementById("hero-total-ccu").innerHTML = `${formatNumber(totalCcu)}<span>+</span>`;
-          document.getElementById("hero-total-visits").innerHTML = `${formatVisits(totalVisits).replace("+", "")}<span>+</span>`;
-          const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          statusEl.textContent = `Live Roblox API • Updated ${now}`;
-          return;
-        }
-      } catch (err) {
-        GAMES.forEach((entry) => {
-          totalCcu += entry.fallbackCcu;
-          totalVisits += entry.fallbackVisits;
-        });
-        document.getElementById("hero-total-ccu").innerHTML = `${formatNumber(totalCcu)}<span>+</span>`;
-        document.getElementById("hero-total-visits").innerHTML = `${formatVisits(totalVisits).replace("+", "")}<span>+</span>`;
-        statusEl.textContent = "Cached stats active (open via server/online for live sync)";
+    // =========================================================================
+    // 4. ANNOUNCEMENTS SYSTEM (ADMIN POST -> LIVE FEED)
+    // =========================================================================
+    const getAnns = () => JSON.parse(localStorage.getItem(ANN_KEY) || '[]');
+    const saveAnns = list => { localStorage.setItem(ANN_KEY, JSON.stringify(list)); renderAnnouncements(); };
+
+    function renderAnnouncements() {
+      const list = [...getAnns()].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      document.getElementById('announcementCountBadge').textContent = `${list.length} Update${list.length === 1 ? '' : 's'}`;
+      const pub = document.getElementById('publicAnnouncementsList');
+
+      if (!list.length) {
+        pub.innerHTML = `<div class="md:col-span-2 text-xs font-mono text-gray-400 bg-obsidian-950/60 border border-white/[0.05] rounded-xl p-4">No announcements yet. Timmy can post live announcements from the Admin Portal!</div>`;
+      } else {
+        pub.innerHTML = list.map(a => `
+          <div class="p-4 rounded-xl border ${a.pinned ? 'bg-slime-950/20 border-slime-400/40' : 'bg-obsidian-950/75 border-white/10'} space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                ${a.pinned ? '<span class="px-2 py-0.5 rounded bg-slime-500 text-obsidian-950 font-mono text-[10px] font-bold">PINNED</span>' : ''}
+                <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px] font-semibold">${escapeHtml(a.tag)}</span>
+                <span class="font-display font-bold text-white text-sm">${escapeHtml(a.title)}</span>
+              </div>
+              <span class="font-mono text-[10px] text-gray-500">${escapeHtml(a.date)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">${escapeHtml(a.body)}</p>
+          </div>
+        `).join('');
+      }
+
+      const adm = document.getElementById('adminAnnouncementsList');
+      if (adm) {
+        adm.innerHTML = list.length ? list.map(a => `
+          <div class="p-3.5 rounded-xl bg-obsidian-950/80 border border-white/10 flex items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[10px] text-cyan-300">[${escapeHtml(a.tag)}]</span>
+                <span class="font-display font-bold text-white text-sm truncate">${escapeHtml(a.title)}</span>
+                ${a.pinned ? '<span class="font-mono text-[10px] text-slime-400">(Pinned)</span>' : ''}
+              </div>
+              <p class="text-xs text-gray-400">${escapeHtml(a.body)}</p>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="togglePinAnn(${a.id})" class="px-2.5 py-1 rounded-lg bg-obsidian-800 font-mono text-[10px] text-gray-300 cursor-pointer">${a.pinned ? 'Unpin' : 'Pin'}</button>
+              <button onclick="deleteAnn(${a.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 font-mono text-[10px] text-rose-300 cursor-pointer">Delete</button>
+            </div>
+          </div>
+        `).join('') : `<p class="font-mono text-xs text-gray-500 text-center py-3">No announcements posted yet.</p>`;
       }
     }
 
-    document.getElementById("manual-refresh").addEventListener("click", fetchLiveGameStats);
+    window.togglePinAnn = id => { saveAnns(getAnns().map(a => a.id === id ? { ...a, pinned: !a.pinned } : a)); };
+    window.deleteAnn = id => { saveAnns(getAnns().filter(a => a.id !== id)); };
 
-    resolveRobloxProfile();
-    fetchLiveGameStats();
-    setInterval(fetchLiveGameStats, 120000);
+    document.getElementById('announcementForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const item = {
+        id: Date.now(),
+        title: document.getElementById('annTitle').value.trim(),
+        tag: document.getElementById('annTag').value,
+        body: document.getElementById('annBody').value.trim(),
+        pinned: document.getElementById('annPinned').checked,
+        date: new Date().toLocaleString()
+      };
+      const list = getAnns();
+      list.unshift(item);
+      saveAnns(list);
+
+      const webhook = localStorage.getItem(WEBHOOK_KEY);
+      if (webhook) {
+        fetch(webhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            embeds: [{ title: `📢 [${item.tag}] ${item.title}`, description: item.body, color: 4906624, footer: { text: `Posted by Timmy • ${item.date}` } }]
+          })
+        }).catch(() => {});
+      }
+
+      AudioEngine.chime();
+      e.target.reset();
+    });
+
+    // =========================================================================
+    // 5. LIVE ROBLOX AVATAR (1214487291)
+    // =========================================================================
+    async function syncLiveRobloxAvatar() {
+      const uid = TIMMY_CONFIG.robloxUserId;
+      try {
+        const bust = `&t=${Date.now()}`;
+        const [uRes, hRes, bRes, pRes] = await Promise.all([
+          fetch(`https://users.roproxy.com/v1/users/${uid}`),
+          fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${uid}&size=150x150&format=Png&isCircular=true${bust}`),
+          fetch(`https://thumbnails.roproxy.com/v1/users/avatar?userIds=${uid}&size=352x352&format=Png&isCircular=false${bust}`),
+          fetch('https://presence.roproxy.com/v1/presence/users', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userIds: [uid] })
+          })
+        ]);
+        const [u, h, b, p] = await Promise.all([uRes.json(), hRes.json(), bRes.json(), pRes.json()]);
+        if (u?.name) {
+          document.getElementById('rbxDisplayName').textContent = u.displayName || u.name;
+          document.getElementById('rbxHandle').textContent = '@' + u.name;
+        }
+        if (h?.data?.[0]?.imageUrl) {
+          const el = document.getElementById('rbxHeadshot'); el.src = h.data[0].imageUrl; el.classList.remove('hidden');
+        }
+        if (b?.data?.[0]?.imageUrl) {
+          const el = document.getElementById('rbxFullAvatar'); el.src = b.data[0].imageUrl; el.classList.remove('hidden');
+          document.getElementById('rbxAvatarFallback').classList.add('hidden');
+        }
+        const pType = p?.userPresences?.[0]?.userPresenceType ?? 0;
+        const map = {
+          0: { t: 'Offline on Roblox', c: 'bg-gray-500' },
+          1: { t: 'Online on Roblox', c: 'bg-cyan-400 animate-pulse' },
+          2: { t: 'In-Game Right Now', c: 'bg-slime-400 animate-ping' },
+          3: { t: 'In Roblox Studio', c: 'bg-violet-400 animate-pulse' }
+        };
+        const st = map[pType] || map[0];
+        document.getElementById('rbxPresenceText').textContent = st.t;
+        document.getElementById('rbxPresenceDot').className = `w-2.5 h-2.5 rounded-full ${st.c}`;
+        document.getElementById('rbxLastSynced').textContent = 'Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch {
+        document.getElementById('rbxPresenceText').textContent = 'Roblox Profile #1214487291';
+      }
+    }
+    document.getElementById('refreshAvatarBtn').addEventListener('click', () => { syncLiveRobloxAvatar(); AudioEngine.chime(); });
+
+    // =========================================================================
+    // 6. CONTACT INBOX, ADMIN PORTAL & GAME LINKS EDITOR
+    // =========================================================================
+    const getMsgs = () => JSON.parse(localStorage.getItem(MSG_KEY) || '[]');
+    const saveMsgs = list => { localStorage.setItem(MSG_KEY, JSON.stringify(list)); updateUnreadBadge(); };
+    function updateUnreadBadge() {
+      document.getElementById('unreadNavDot').classList.toggle('hidden', !getMsgs().some(m => !m.read));
+    }
+    updateUnreadBadge();
+
+    document.getElementById('copyDiscordBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(TIMMY_CONFIG.discordTag);
+      const badge = document.getElementById('discordCopiedBadge');
+      badge.classList.remove('opacity-0');
+      AudioEngine.chime();
+      setTimeout(() => badge.classList.add('opacity-0'), 1800);
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const newMsg = {
+        id: Date.now(),
+        sender: document.getElementById('msgSender').value.trim(),
+        contact: document.getElementById('msgContact').value.trim(),
+        type: document.getElementById('msgType').value,
+        body: document.getElementById('msgBody').value.trim(),
+        date: new Date().toLocaleString(),
+        read: false
+      };
+      const list = getMsgs(); list.unshift(newMsg); saveMsgs(list);
+
+      const webhook = localStorage.getItem(WEBHOOK_KEY);
+      if (webhook) {
+        fetch(webhook, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            embeds: [{
+              title: `New Timmy Portfolio Message (${newMsg.type})`,
+              color: 3794794,
+              fields: [
+                { name: 'From', value: newMsg.sender, inline: true },
+                { name: 'Contact', value: newMsg.contact, inline: true },
+                { name: 'Message', value: newMsg.body }
+              ],
+              footer: { text: newMsg.date }
+            }]
+          })
+        }).catch(() => {});
+      }
+      AudioEngine.chime();
+      document.getElementById('formSuccessMsg').classList.remove('hidden');
+      e.target.reset();
+    });
+
+    // Admin Modal & Tabs
+    const adminModal = document.getElementById('adminModal');
+    const adminLoginForm = document.getElementById('adminLoginForm');
+    const adminDash = document.getElementById('adminDashboard');
+    const adminErr = document.getElementById('adminErrorMsg');
+    let inboxFilter = 'all';
+
+    const openAdmin = () => { adminModal.classList.remove('hidden'); document.getElementById('adminPasswordInput').focus(); };
+    const closeAdmin = () => { adminModal.classList.add('hidden'); adminErr.classList.add('hidden'); };
+
+    document.getElementById('openAdminNav').addEventListener('click', openAdmin);
+    document.getElementById('openAdminFooter').addEventListener('click', openAdmin);
+    document.getElementById('closeAdminBtn').addEventListener('click', closeAdmin);
+    window.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') openAdmin(); });
+
+    adminLoginForm.addEventListener('submit', e => {
+      e.preventDefault();
+      if (document.getElementById('adminPasswordInput').value === TIMMY_CONFIG.adminPass) {
+        adminLoginForm.classList.add('hidden');
+        adminDash.classList.remove('hidden');
+        adminErr.classList.add('hidden');
+        document.getElementById('webhookInput').value = localStorage.getItem(WEBHOOK_KEY) || '';
+        AudioEngine.chime();
+        renderAnnouncements();
+        renderInbox();
+        renderAdminGamesEditor();
+      } else {
+        adminErr.classList.remove('hidden');
+        AudioEngine.click();
+      }
+    });
+
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab-btn').forEach(b => {
+          b.className = 'admin-tab-btn px-4 py-2 rounded-xl bg-obsidian-800 text-gray-300 font-mono text-xs font-bold cursor-pointer';
+        });
+        btn.className = 'admin-tab-btn px-4 py-2 rounded-xl bg-slime-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer';
+        document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(btn.dataset.adminTab).classList.remove('hidden');
+      });
+    });
+
+    function renderAdminGamesEditor() {
+      const games = getGames();
+      document.getElementById('adminGamesEditor').innerHTML = games.map((g, i) => `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-obsidian-900 border border-white/10 rounded-xl p-2.5">
+          <span class="font-display font-bold text-xs text-white sm:w-44 truncate">${escapeHtml(g.title)}</span>
+          <input type="url" value="${escapeHtml(g.url)}" placeholder="https://www.roblox.com/games/..." data-game-idx="${i}"
+                 class="admin-game-url flex-1 bg-obsidian-950 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-slime-400" />
+          <button type="button" onclick="saveSingleGameUrl(${i})" class="px-3 py-1.5 rounded-lg bg-slime-500 text-obsidian-950 font-mono text-[11px] font-bold cursor-pointer">Save &amp; Sync</button>
+        </div>
+      `).join('');
+    }
+
+    window.saveSingleGameUrl = idx => {
+      const input = document.querySelector(`.admin-game-url[data-game-idx="${idx}"]`);
+      const games = getGames();
+      games[idx].url = input.value.trim();
+      saveGames(games);
+      syncAllRobloxGames();
+      AudioEngine.chime();
+    };
+
+    document.getElementById('resetGamesBtn').addEventListener('click', () => {
+      localStorage.removeItem(GAMES_KEY);
+      renderAdminGamesEditor();
+      syncAllRobloxGames();
+    });
+
+    document.getElementById('logoFileInput').addEventListener('change', e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { localStorage.setItem('timmy_custom_logo', ev.target.result); applyLogoImages(); AudioEngine.chime(); };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('resetLogoBtn').addEventListener('click', () => { localStorage.removeItem('timmy_custom_logo'); applyLogoImages(); });
+    document.getElementById('saveWebhookBtn').addEventListener('click', () => {
+      const url = document.getElementById('webhookInput').value.trim();
+      url ? localStorage.setItem(WEBHOOK_KEY, url) : localStorage.removeItem(WEBHOOK_KEY);
+      AudioEngine.chime();
+    });
+
+    document.querySelectorAll('.inbox-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        inboxFilter = btn.dataset.inboxFilter;
+        document.querySelectorAll('.inbox-filter-btn').forEach(b => b.className = 'inbox-filter-btn px-3 py-1.5 rounded-lg bg-obsidian-800 text-gray-300 font-mono text-xs font-bold cursor-pointer');
+        btn.className = 'inbox-filter-btn px-3 py-1.5 rounded-lg bg-slime-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer';
+        renderInbox();
+      });
+    });
+    document.getElementById('inboxSearch').addEventListener('input', renderInbox);
+    document.getElementById('exportMsgsBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(getMsgs(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'timmy-messages.json'; a.click();
+    });
+    document.getElementById('clearMsgsBtn').addEventListener('click', () => { if (confirm('Delete all messages?')) { saveMsgs([]); renderInbox(); } });
+
+    function renderInbox() {
+      const container = document.getElementById('adminMessagesList');
+      const q = document.getElementById('inboxSearch').value.toLowerCase();
+      let list = getMsgs();
+      if (inboxFilter === 'unread') list = list.filter(m => !m.read);
+      if (q) list = list.filter(m => (m.sender + m.contact + m.body + m.type).toLowerCase().includes(q));
+      container.innerHTML = list.length ? list.map(m => `
+        <div class="p-4 rounded-2xl border ${m.read ? 'bg-obsidian-950/60 border-white/10' : 'bg-slime-950/20 border-slime-400/40'} space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              ${!m.read ? '<span class="px-2 py-0.5 rounded bg-slime-500 text-obsidian-950 font-mono text-[10px] font-bold">NEW</span>' : ''}
+              <span class="font-display font-bold text-white">${escapeHtml(m.sender)}</span>
+              <span class="font-mono text-xs text-cyan-400">(${escapeHtml(m.contact)})</span>
+            </div>
+            <span class="font-mono text-[10px] text-gray-500">${escapeHtml(m.date)}</span>
+          </div>
+          <div class="font-mono text-[11px] text-slime-400">${escapeHtml(m.type)}</div>
+          <p class="text-sm text-gray-200 whitespace-pre-wrap">${escapeHtml(m.body)}</p>
+          <div class="flex justify-end gap-2 pt-1">
+            <button onclick="toggleReadMsg(${m.id})" class="px-2.5 py-1 rounded-lg bg-obsidian-800 font-mono text-[11px] text-gray-300 cursor-pointer">${m.read ? 'Mark Unread' : 'Mark Read'}</button>
+            <button onclick="deleteMsg(${m.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 font-mono text-[11px] text-rose-300 cursor-pointer">Delete</button>
+          </div>
+        </div>
+      `).join('') : `<div class="text-center py-8 text-xs font-mono text-gray-500 border border-dashed border-white/10 rounded-2xl">No messages found.</div>`;
+    }
+    window.toggleReadMsg = id => { saveMsgs(getMsgs().map(m => m.id === id ? { ...m, read: !m.read } : m)); renderInbox(); };
+    window.deleteMsg = id => { saveMsgs(getMsgs().filter(m => m.id !== id)); renderInbox(); };
+
+    // =========================================================================
+    // 7. VISUAL EFFECTS, TYPING, SCROLL, PARTICLES
+    // =========================================================================
+    function bindCardFX() {
+      let lastHover = 0;
+      document.querySelectorAll('.pro-card').forEach(card => {
+        if (card.dataset.fxBound) return;
+        card.dataset.fxBound = '1';
+        card.addEventListener('mousemove', e => {
+          const r = card.getBoundingClientRect();
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          card.style.setProperty('--mouse-x', `${x}px`);
+          card.style.setProperty('--mouse-y', `${y}px`);
+          card.style.transform = `perspective(900px) rotateX(${((y / r.height) - 0.5) * -5}deg) rotateY(${((x / r.width) - 0.5) * 5}deg) translateY(-3px)`;
+        });
+        card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+      });
+      document.querySelectorAll('.sfx-hover').forEach(el => {
+        if (el.dataset.sfxH) return; el.dataset.sfxH = '1';
+        el.addEventListener('mouseenter', () => { if (Date.now() - lastHover > 65) { AudioEngine.hover(); lastHover = Date.now(); } });
+      });
+      document.querySelectorAll('.sfx-click').forEach(el => {
+        if (el.dataset.sfxC) return; el.dataset.sfxC = '1';
+        el.addEventListener('click', () => AudioEngine.click());
+      });
+    }
+    bindCardFX();
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('mobileMenu').classList.toggle('hidden'));
+    document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => document.getElementById('mobileMenu').classList.add('hidden')));
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      document.getElementById('scrollProgress').style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+    });
+
+    const roles = ['Game Moderator', 'Game QA Tester', 'Beginner Dev (Not For Hire)', 'Exploit Spotter'];
+    const typedEl = document.getElementById('typedRole');
+    let rIdx = 0, cIdx = 0, del = false;
+    (function typeLoop() {
+      const cur = roles[rIdx];
+      typedEl.textContent = del ? cur.slice(0, cIdx--) : cur.slice(0, cIdx++);
+      let wait = del ? 40 : 75;
+      if (!del && cIdx > cur.length) { del = true; wait = 1550; }
+      else if (del && cIdx < 0) { del = false; rIdx = (rIdx + 1) % roles.length; cIdx = 0; wait = 350; }
+      setTimeout(typeLoop, wait);
+    })();
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Particle Background
+    const canvas = document.getElementById('bgParticles'), c = canvas.getContext('2d');
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    window.addEventListener('resize', resize); resize();
+    const particles = Array.from({ length: Math.min(50, Math.floor(window.innerWidth / 28)) }, (_, i) => ({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+      r: Math.random() * 1.8 + 0.7, color: i % 2 === 0 ? 'rgba(57, 255, 122, 0.55)' : 'rgba(6, 182, 212, 0.5)'
+    }));
+    (function draw() {
+      c.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+        c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fillStyle = p.color; c.fill();
+        for (let j = idx + 1; j < particles.length; j++) {
+          const p2 = particles[j], d = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (d < 120) {
+            c.beginPath(); c.strokeStyle = `rgba(57, 255, 122, ${(1 - d / 120) * 0.12})`;
+            c.lineWidth = 0.7; c.moveTo(p.x, p.y); c.lineTo(p2.x, p2.y); c.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(draw);
+    })();
+
+    // Initial Load
+    renderAnnouncements();
+    renderGamesAndFeatured();
+    syncAllRobloxGames();
+    syncLiveRobloxAvatar();
+    setInterval(syncAllRobloxGames, 60000);
+    setInterval(syncLiveRobloxAvatar, 45000);
   </script>
 </body>
 </html>
