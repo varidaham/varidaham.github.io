@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -11,6 +12,11 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase SDK (Compat CDN for single-file HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 
   <script>
     tailwind.config = {
@@ -173,7 +179,7 @@
           <span id="soundLabel" class="hidden sm:inline">SFX: ON</span>
         </button>
 
-        <button id="openAdminNav" type="button" title="Admin Portal (Password Protected)"
+        <button id="openAdminNav" type="button" title="Admin Portal"
                 class="relative p-2.5 rounded-full bg-obsidian-850 border border-white/10 hover:border-slime-400/60 text-gray-300 hover:text-slime-400 transition-all cursor-pointer sfx-click">
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span id="unreadNavDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-slime-400 animate-ping"></span>
@@ -206,7 +212,7 @@
             </span>
             <div>
               <h2 class="font-display text-lg font-bold text-white leading-tight">Timmy's Announcements</h2>
-              <p class="font-mono text-[11px] text-gray-400">Live updates posted from Admin Portal</p>
+              <p id="syncModeSubtitle" class="font-mono text-[11px] text-gray-400">Loading live updates...</p>
             </div>
           </div>
           <span id="announcementCountBadge" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-obsidian-800 border border-white/10 text-cyan-300">0 Updates</span>
@@ -279,7 +285,7 @@
                   <path d="M32 76 C14 42, 62 12, 118 28 C165 10, 255 10, 305 26 C362 12, 408 48, 392 84 C405 118, 355 142, 300 126 C248 142, 170 140, 118 128 C64 144, 16 116, 32 76 Z" fill="#16a34a" opacity="0.28" stroke="#4ade80" stroke-width="3"/>
                   <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="url(#slimeGrad)" stroke="#052e16" stroke-width="6" paint-order="stroke" font-family="Outfit, sans-serif" font-weight="900" font-size="74" letter-spacing="4">TIMMY</text>
                 </svg>
-                <p class="font-mono text-[11px] text-gray-400 mt-2">Save <span class="text-slime-400">timmy-logo.png</span> next to this file or upload in <span class="text-cyan-400">Admin</span></p>
+                <p class="font-mono text-[11px] text-gray-400 mt-2">Upload your logo in <span class="text-cyan-400">Admin</span> to show it to everyone!</p>
               </div>
             </div>
 
@@ -388,7 +394,6 @@
         </div>
       </div>
 
-      <!-- Dynamic Game Cards Grid -->
       <div id="qaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
@@ -452,7 +457,7 @@
       </div>
     </section>
 
-    <!-- ==================== CONTACT & LIVE ROBLOX AVATAR (NO GITHUB) ==================== -->
+    <!-- ==================== CONTACT & LIVE ROBLOX AVATAR ==================== -->
     <section id="contact" class="scroll-mt-24 reveal">
       <div class="pro-card rounded-3xl p-7 sm:p-12 border border-slime-500/25 bg-obsidian-900/90">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -544,7 +549,7 @@
                 <textarea id="msgBody" rows="5" required placeholder="Tell Timmy about your Roblox game, testing schedule, or moderation needs..." class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-slime-400 transition-colors"></textarea>
               </div>
 
-              <button type="submit" class="w-full py-4 rounded-xl font-display font-bold bg-gradient-to-r from-slime-500 to-cyan-500 text-obsidian-950 shadow-lg shadow-slime-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer btn-shine sfx-hover">
+              <button id="contactSubmitBtn" type="submit" class="w-full py-4 rounded-xl font-display font-bold bg-gradient-to-r from-slime-500 to-cyan-500 text-obsidian-950 shadow-lg shadow-slime-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer btn-shine sfx-hover">
                 <span>Send Message to Timmy</span>
                 <i data-lucide="send" class="w-4 h-4"></i>
               </button>
@@ -578,7 +583,7 @@
     </div>
   </footer>
 
-  <!-- ==================== ADMIN MODAL (INBOX + ANNOUNCEMENTS + GAME LINKS) ==================== -->
+  <!-- ==================== ADMIN MODAL ==================== -->
   <div id="adminModal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-obsidian-900 border border-slime-400/35 shadow-2xl p-6 sm:p-8 space-y-6">
 
@@ -589,29 +594,53 @@
           </div>
           <div>
             <h3 class="font-display text-xl font-bold text-white">Timmy Admin Portal</h3>
-            <p class="font-mono text-[11px] text-gray-400">Announcements &bull; Inbox &bull; Game Links &amp; Logo</p>
+            <p id="adminSyncBadge" class="font-mono text-[11px] text-gray-400">Checking sync mode...</p>
           </div>
         </div>
-        <button id="closeAdminBtn" type="button" class="p-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gray-300 cursor-pointer sfx-click">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Password Gate -->
-      <form id="adminLoginForm" class="space-y-4 py-4">
-        <label class="block font-mono text-xs text-gray-300">Enter Admin Password</label>
-        <div class="flex gap-3">
-          <input id="adminPasswordInput" type="password" required placeholder="Enter password..."
-                 class="flex-1 bg-obsidian-950 border border-white/15 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-slime-400" />
-          <button type="submit" class="px-6 py-3 rounded-xl font-display font-bold bg-slime-500 text-obsidian-950 hover:bg-slime-400 transition-colors cursor-pointer">
-            Unlock
+        <div class="flex items-center gap-2">
+          <button id="adminSignOutBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-mono text-rose-300 cursor-pointer">
+            Sign Out
+          </button>
+          <button id="closeAdminBtn" type="button" class="p-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gray-300 cursor-pointer sfx-click">
+            <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
-        <p id="adminErrorMsg" class="hidden font-mono text-xs text-rose-400">Incorrect password. Access denied.</p>
+      </div>
+
+      <!-- Cloud Setup Warning (shown only if Firebase is not configured yet) -->
+      <div id="localModeNotice" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/35 p-4 text-xs text-amber-100 space-y-1.5">
+        <div class="font-mono font-bold text-amber-300 flex items-center gap-1.5">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i> LOCAL MODE ONLY (Not visible to other visitors yet)
+        </div>
+        <p class="text-amber-100/85 leading-relaxed">
+          To make announcements, your logo, and messages show up for <strong>everyone</strong>, paste your free Firebase config into <code class="text-cyan-300">TIMMY_CONFIG.firebase</code> inside the HTML file.
+        </p>
+      </div>
+
+      <!-- Login Gate -->
+      <form id="adminLoginForm" class="space-y-4 py-2">
+        <div id="adminEmailWrap" class="hidden">
+          <label class="block font-mono text-xs text-gray-300 mb-1.5">Admin Email (Firebase Auth)</label>
+          <input id="adminEmailInput" type="email" placeholder="timmy@example.com"
+                 class="w-full bg-obsidian-950 border border-white/15 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-slime-400" />
+        </div>
+        <div>
+          <label class="block font-mono text-xs text-gray-300 mb-1.5">Admin Password</label>
+          <div class="flex gap-3">
+            <input id="adminPasswordInput" type="password" required placeholder="Enter password..."
+                   class="flex-1 bg-obsidian-950 border border-white/15 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-slime-400" />
+            <button type="submit" class="px-6 py-3 rounded-xl font-display font-bold bg-slime-500 text-obsidian-950 hover:bg-slime-400 transition-colors cursor-pointer">
+              Unlock
+            </button>
+          </div>
+        </div>
+        <p id="adminErrorMsg" class="hidden font-mono text-xs text-rose-400">Incorrect credentials. Access denied.</p>
       </form>
 
       <!-- Unlocked Dashboard -->
       <div id="adminDashboard" class="hidden space-y-6">
+        <div id="adminStatusBanner" class="hidden rounded-xl px-4 py-2.5 font-mono text-xs bg-slime-500/15 border border-slime-400/35 text-slime-300"></div>
+
         <!-- Admin Tabs -->
         <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
           <button data-admin-tab="announcementsTab" class="admin-tab-btn px-4 py-2 rounded-xl bg-slime-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer">Announcements</button>
@@ -622,7 +651,7 @@
         <!-- TAB 1: ANNOUNCEMENTS -->
         <div id="announcementsTab" class="admin-tab-panel space-y-5">
           <form id="announcementForm" class="rounded-2xl bg-obsidian-950/90 border border-cyan-400/30 p-4 space-y-3">
-            <h4 class="font-display font-bold text-white text-sm">Post a New Announcement</h4>
+            <h4 class="font-display font-bold text-white text-sm">Post a New Announcement (Visible to Everyone)</h4>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input id="annTitle" type="text" required placeholder="Announcement title..." class="sm:col-span-2 bg-obsidian-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-slime-400" />
               <select id="annTag" class="bg-obsidian-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-slime-400">
@@ -664,35 +693,41 @@
         <!-- TAB 3: GAME LINKS, LOGO & WEBHOOK -->
         <div id="gamesLogoTab" class="admin-tab-panel hidden space-y-5">
           <!-- Logo Uploader -->
-          <div class="rounded-2xl bg-obsidian-950/90 border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h4 class="font-display font-bold text-white text-sm">Upload Your Timmy Logo</h4>
-              <p class="text-xs text-gray-400">Pick your logo file from your device so it shows immediately in the Navbar &amp; Hero.</p>
+          <div class="rounded-2xl bg-obsidian-950/90 border border-white/10 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="font-display font-bold text-white text-sm">Website Logo (Synced Globally for Everyone)</h4>
+                <p class="text-xs text-gray-400">Upload an image (auto-compressed) or paste an image URL.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-slime-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer">
+                  Upload Image <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="resetLogoBtn" type="button" class="px-3 py-2 rounded-xl bg-obsidian-800 text-gray-300 font-mono text-xs cursor-pointer">Reset</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <label class="px-3.5 py-2 rounded-xl bg-slime-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer">
-                Choose Image <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
-              </label>
-              <button id="resetLogoBtn" type="button" class="px-3 py-2 rounded-xl bg-obsidian-800 text-gray-300 font-mono text-xs cursor-pointer">Reset</button>
+            <div class="flex gap-2">
+              <input id="logoUrlInput" type="url" placeholder="Or paste direct image URL (https://...)" class="flex-1 bg-obsidian-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-slime-400" />
+              <button id="saveLogoUrlBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer">Set URL</button>
             </div>
           </div>
 
-          <!-- Discord Webhook -->
+          <!-- Discord Webhook (Admin-only local preference for announcements) -->
           <div class="rounded-2xl bg-obsidian-950/90 border border-white/10 p-4 space-y-2">
-            <h4 class="font-display font-bold text-white text-sm">Discord Webhook URL (Optional)</h4>
-            <p class="text-xs text-gray-400">Forwards Contact messages and Admin Announcements straight to your Discord channel.</p>
+            <h4 class="font-display font-bold text-white text-sm">Discord Webhook URL (Admin Browser Only)</h4>
+            <p class="text-xs text-gray-400">Optional: automatically mirrors your Admin Announcements to a Discord channel (kept private in your browser).</p>
             <div class="flex gap-2">
               <input id="webhookInput" type="url" placeholder="https://discord.com/api/webhooks/..." class="flex-1 bg-obsidian-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
               <button id="saveWebhookBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 text-obsidian-950 font-mono text-xs font-bold cursor-pointer">Save</button>
             </div>
           </div>
 
-          <!-- Edit / Add Game Links for Live Thumbnails, CCU & Visits -->
+          <!-- Edit Game Links -->
           <div class="rounded-2xl bg-obsidian-950/90 border border-white/10 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div>
                 <h4 class="font-display font-bold text-white text-sm">Game Links (Auto-Fetch Thumbnails, CCU &amp; Visits)</h4>
-                <p class="text-xs text-gray-400">Paste any Roblox game URL to load its thumbnail &amp; live stats.</p>
+                <p class="text-xs text-gray-400">Paste any Roblox game URL and save so everyone sees it.</p>
               </div>
               <button id="resetGamesBtn" type="button" class="px-3 py-1.5 rounded-lg bg-obsidian-800 text-gray-300 font-mono text-[11px] cursor-pointer">Reset Defaults</button>
             </div>
@@ -709,7 +744,19 @@
     const TIMMY_CONFIG = {
       robloxUserId: 1214487291,
       discordTag: "vm1th",
-      adminPass: "thebestboy1979A"
+
+      // STEP 1: Paste your Firebase Web App config here so announcements, logo, games & inbox work for EVERYONE!
+      firebase: {
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: ""
+      },
+
+      // Used ONLY while firebase.apiKey is empty (Local Mode)
+      localFallbackPass: "thebestboy1979A"
     };
 
     const DEFAULT_GAMES = [
@@ -781,10 +828,38 @@
     const GAMES_KEY = 'timmy_games_v2';
     const ANN_KEY = 'timmy_announcements_v1';
     const MSG_KEY = 'timmy_admin_messages_v1';
+    const LOGO_KEY = 'timmy_custom_logo';
     const WEBHOOK_KEY = 'timmy_discord_webhook';
 
-    const getGames = () => JSON.parse(localStorage.getItem(GAMES_KEY) || 'null') || structuredClone(DEFAULT_GAMES);
-    const saveGames = list => localStorage.setItem(GAMES_KEY, JSON.stringify(list));
+    // Shared in-memory state (populated by Firestore in Cloud Mode, or localStorage in Local Mode)
+    const siteState = {
+      announcements: JSON.parse(localStorage.getItem(ANN_KEY) || '[]'),
+      customLogo: localStorage.getItem(LOGO_KEY) || '',
+      games: JSON.parse(localStorage.getItem(GAMES_KEY) || 'null') || structuredClone(DEFAULT_GAMES),
+      messages: JSON.parse(localStorage.getItem(MSG_KEY) || '[]')
+    };
+
+    const isCloudEnabled = Boolean(
+      TIMMY_CONFIG.firebase &&
+      TIMMY_CONFIG.firebase.apiKey &&
+      TIMMY_CONFIG.firebase.projectId &&
+      typeof firebase !== 'undefined'
+    );
+
+    let auth = null;
+    let db = null;
+    let isAdminLoggedIn = false;
+    let unsubMessages = null;
+
+    if (isCloudEnabled) {
+      firebase.initializeApp(TIMMY_CONFIG.firebase);
+      auth = firebase.auth();
+      db = firebase.firestore();
+    }
+
+    const getGames = () => siteState.games;
+    const getAnns = () => siteState.announcements;
+    const getMsgs = () => siteState.messages;
 
     const extractPlaceId = (url) => {
       if (!url) return null;
@@ -802,13 +877,57 @@
 
     const escapeHtml = str => String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
 
+    function showAdminStatus(msg, isError = false) {
+      const el = document.getElementById('adminStatusBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isError
+        ? 'rounded-xl px-4 py-2.5 font-mono text-xs bg-rose-500/15 border border-rose-400/35 text-rose-300'
+        : 'rounded-xl px-4 py-2.5 font-mono text-xs bg-slime-500/15 border border-slime-400/35 text-slime-300';
+      el.classList.remove('hidden');
+      clearTimeout(showAdminStatus._t);
+      showAdminStatus._t = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    async function savePublicSiteData(partial) {
+      if ('announcements' in partial) {
+        siteState.announcements = partial.announcements;
+        localStorage.setItem(ANN_KEY, JSON.stringify(siteState.announcements));
+      }
+      if ('customLogo' in partial) {
+        siteState.customLogo = partial.customLogo || '';
+        siteState.customLogo ? localStorage.setItem(LOGO_KEY, siteState.customLogo) : localStorage.removeItem(LOGO_KEY);
+      }
+      if ('games' in partial) {
+        siteState.games = partial.games;
+        localStorage.setItem(GAMES_KEY, JSON.stringify(siteState.games));
+      }
+
+      if (isCloudEnabled && db) {
+        try {
+          await db.collection('site').doc('public').set({
+            announcements: siteState.announcements,
+            logoDataUrl: siteState.customLogo || '',
+            games: siteState.games,
+            updatedAt: Date.now()
+          }, { merge: true });
+          showAdminStatus('Published live! Everyone visiting the site can now see this update.');
+        } catch (err) {
+          console.error(err);
+          showAdminStatus('Cloud save failed: ' + (err.message || 'Check Firestore rules & login.'), true);
+        }
+      } else {
+        showAdminStatus('Saved locally (Local Mode — add Firebase config to sync for everyone).');
+      }
+    }
+
     lucide.createIcons();
 
     // =========================================================================
-    // 1. LOGO LOADER
+    // 1. LOGO LOADER + IMAGE COMPRESSION
     // =========================================================================
     function applyLogoImages() {
-      const src = localStorage.getItem('timmy_custom_logo') || 'timmy-logo.png';
+      const src = siteState.customLogo || 'timmy-logo.png';
       const navImg = document.getElementById('navLogoImg');
       const navFb = document.getElementById('navLogoFallback');
       const heroImg = document.getElementById('heroLogoImg');
@@ -822,6 +941,37 @@
       heroImg.onerror = () => { heroImg.classList.add('hidden'); heroFb.classList.remove('hidden'); heroFb.classList.add('flex'); };
     }
     applyLogoImages();
+
+    function compressImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read image file'));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image format'));
+          img.onload = () => {
+            const renderScaled = (maxDim, quality) => {
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const webp = canvas.toDataURL('image/webp', quality);
+              return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/png');
+            };
+            let out = renderScaled(520, 0.85);
+            if (out.length > 350000) out = renderScaled(340, 0.72);
+            resolve(out);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
     // =========================================================================
     // 2. SOUND FX & WHOLESOME BACKGROUND MUSIC
@@ -910,7 +1060,7 @@
     // =========================================================================
     // 3. DAILY FEATURED GAME + LIVE GAME THUMBNAILS, CCU & VISITS
     // =========================================================================
-    const liveStatsCache = {}; // placeId -> { playing, visits, thumbUrl, iconUrl }
+    const liveStatsCache = {};
     let currentFilter = 'all';
 
     function getDailyFeaturedGame(games) {
@@ -937,7 +1087,6 @@
       const games = getGames();
       document.getElementById('gamesCountStat').textContent = games.length;
 
-      // Render Featured Game of the Day
       const feat = getDailyFeaturedGame(games);
       const featPid = extractPlaceId(feat.url);
       const featStats = featPid ? liveStatsCache[featPid] : null;
@@ -971,7 +1120,6 @@
       document.getElementById('featCCU').textContent = featStats?.playing != null ? featStats.playing.toLocaleString() : 'Syncing...';
       document.getElementById('featVisits').textContent = featStats?.visits != null ? formatCompact(featStats.visits) : '--';
 
-      // Render Portfolio Grid
       const grid = document.getElementById('qaGrid');
       const filtered = games.filter(g => currentFilter === 'all' || g.roles.includes(currentFilter));
 
@@ -1033,7 +1181,6 @@
       if (!placeIds.length) { renderGamesAndFeatured(); return; }
 
       try {
-        // 1. Batch fetch icons for all linked Place IDs
         const iconRes = await fetch(`https://thumbnails.roproxy.com/v1/places/gameicons?placeIds=${placeIds.join(',')}&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false`);
         const iconJson = await iconRes.json();
         (iconJson?.data || []).forEach(item => {
@@ -1043,7 +1190,6 @@
         });
       } catch {}
 
-      // 2. Resolve Place IDs -> Universe IDs -> Live CCU, Visits & Widescreen Thumbnails
       const universeMap = {};
       await Promise.all(placeIds.map(async pid => {
         try {
@@ -1075,9 +1221,7 @@
           (thumbJson?.data || []).forEach(entry => {
             const pid = universeMap[entry.universeId];
             const url = entry?.thumbnails?.[0]?.imageUrl;
-            if (pid && url) {
-              liveStatsCache[pid] = { ...(liveStatsCache[pid] || {}), thumbUrl: url };
-            }
+            if (pid && url) liveStatsCache[pid] = { ...(liveStatsCache[pid] || {}), thumbUrl: url };
           });
 
           document.getElementById('totalLiveCCU').textContent = sumCCU.toLocaleString();
@@ -1107,18 +1251,15 @@
     });
 
     // =========================================================================
-    // 4. ANNOUNCEMENTS SYSTEM (ADMIN POST -> LIVE FEED)
+    // 4. ANNOUNCEMENTS SYSTEM (SHARED CLOUD SYNC + REALTIME)
     // =========================================================================
-    const getAnns = () => JSON.parse(localStorage.getItem(ANN_KEY) || '[]');
-    const saveAnns = list => { localStorage.setItem(ANN_KEY, JSON.stringify(list)); renderAnnouncements(); };
-
     function renderAnnouncements() {
       const list = [...getAnns()].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
       document.getElementById('announcementCountBadge').textContent = `${list.length} Update${list.length === 1 ? '' : 's'}`;
       const pub = document.getElementById('publicAnnouncementsList');
 
       if (!list.length) {
-        pub.innerHTML = `<div class="md:col-span-2 text-xs font-mono text-gray-400 bg-obsidian-950/60 border border-white/[0.05] rounded-xl p-4">No announcements yet. Timmy can post live announcements from the Admin Portal!</div>`;
+        pub.innerHTML = `<div class="md:col-span-2 text-xs font-mono text-gray-400 bg-obsidian-950/60 border border-white/[0.05] rounded-xl p-4">No announcements yet. Check back soon!</div>`;
       } else {
         pub.innerHTML = list.map(a => `
           <div class="p-4 rounded-xl border ${a.pinned ? 'bg-slime-950/20 border-slime-400/40' : 'bg-obsidian-950/75 border-white/10'} space-y-1.5">
@@ -1148,30 +1289,38 @@
               <p class="text-xs text-gray-400">${escapeHtml(a.body)}</p>
             </div>
             <div class="flex gap-1.5 shrink-0">
-              <button onclick="togglePinAnn(${a.id})" class="px-2.5 py-1 rounded-lg bg-obsidian-800 font-mono text-[10px] text-gray-300 cursor-pointer">${a.pinned ? 'Unpin' : 'Pin'}</button>
-              <button onclick="deleteAnn(${a.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 font-mono text-[10px] text-rose-300 cursor-pointer">Delete</button>
+              <button onclick="togglePinAnn('${a.id}')" class="px-2.5 py-1 rounded-lg bg-obsidian-800 font-mono text-[10px] text-gray-300 cursor-pointer">${a.pinned ? 'Unpin' : 'Pin'}</button>
+              <button onclick="deleteAnn('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 font-mono text-[10px] text-rose-300 cursor-pointer">Delete</button>
             </div>
           </div>
         `).join('') : `<p class="font-mono text-xs text-gray-500 text-center py-3">No announcements posted yet.</p>`;
       }
     }
 
-    window.togglePinAnn = id => { saveAnns(getAnns().map(a => a.id === id ? { ...a, pinned: !a.pinned } : a)); };
-    window.deleteAnn = id => { saveAnns(getAnns().filter(a => a.id !== id)); };
+    window.togglePinAnn = async id => {
+      const updated = getAnns().map(a => String(a.id) === String(id) ? { ...a, pinned: !a.pinned } : a);
+      await savePublicSiteData({ announcements: updated });
+      renderAnnouncements();
+    };
+    window.deleteAnn = async id => {
+      const updated = getAnns().filter(a => String(a.id) !== String(id));
+      await savePublicSiteData({ announcements: updated });
+      renderAnnouncements();
+    };
 
-    document.getElementById('announcementForm').addEventListener('submit', e => {
+    document.getElementById('announcementForm').addEventListener('submit', async e => {
       e.preventDefault();
       const item = {
-        id: Date.now(),
+        id: String(Date.now()),
         title: document.getElementById('annTitle').value.trim(),
         tag: document.getElementById('annTag').value,
         body: document.getElementById('annBody').value.trim(),
         pinned: document.getElementById('annPinned').checked,
         date: new Date().toLocaleString()
       };
-      const list = getAnns();
-      list.unshift(item);
-      saveAnns(list);
+      const updated = [item, ...getAnns()];
+      await savePublicSiteData({ announcements: updated });
+      renderAnnouncements();
 
       const webhook = localStorage.getItem(WEBHOOK_KEY);
       if (webhook) {
@@ -1233,10 +1382,8 @@
     document.getElementById('refreshAvatarBtn').addEventListener('click', () => { syncLiveRobloxAvatar(); AudioEngine.chime(); });
 
     // =========================================================================
-    // 6. CONTACT INBOX, ADMIN PORTAL & GAME LINKS EDITOR
+    // 6. CONTACT INBOX, ADMIN PORTAL & CLOUD SYNC
     // =========================================================================
-    const getMsgs = () => JSON.parse(localStorage.getItem(MSG_KEY) || '[]');
-    const saveMsgs = list => { localStorage.setItem(MSG_KEY, JSON.stringify(list)); updateUnreadBadge(); };
     function updateUnreadBadge() {
       document.getElementById('unreadNavDot').classList.toggle('hidden', !getMsgs().some(m => !m.read));
     }
@@ -1250,50 +1397,99 @@
       setTimeout(() => badge.classList.add('opacity-0'), 1800);
     });
 
-    document.getElementById('contactForm').addEventListener('submit', e => {
+    document.getElementById('contactForm').addEventListener('submit', async e => {
       e.preventDefault();
+      const btn = document.getElementById('contactSubmitBtn');
+      btn.disabled = true;
+
       const newMsg = {
-        id: Date.now(),
         sender: document.getElementById('msgSender').value.trim(),
         contact: document.getElementById('msgContact').value.trim(),
         type: document.getElementById('msgType').value,
         body: document.getElementById('msgBody').value.trim(),
         date: new Date().toLocaleString(),
+        createdAt: Date.now(),
         read: false
       };
-      const list = getMsgs(); list.unshift(newMsg); saveMsgs(list);
 
-      const webhook = localStorage.getItem(WEBHOOK_KEY);
-      if (webhook) {
-        fetch(webhook, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            embeds: [{
-              title: `New Timmy Portfolio Message (${newMsg.type})`,
-              color: 3794794,
-              fields: [
-                { name: 'From', value: newMsg.sender, inline: true },
-                { name: 'Contact', value: newMsg.contact, inline: true },
-                { name: 'Message', value: newMsg.body }
-              ],
-              footer: { text: newMsg.date }
-            }]
-          })
-        }).catch(() => {});
+      try {
+        if (isCloudEnabled && db) {
+          await db.collection('messages').add(newMsg);
+        } else {
+          const localMsg = { id: String(Date.now()), ...newMsg };
+          siteState.messages = [localMsg, ...getMsgs()];
+          localStorage.setItem(MSG_KEY, JSON.stringify(siteState.messages));
+          updateUnreadBadge();
+        }
+        AudioEngine.chime();
+        document.getElementById('formSuccessMsg').classList.remove('hidden');
+        e.target.reset();
+      } catch (err) {
+        alert('Could not send message: ' + (err.message || 'Check connection'));
+      } finally {
+        btn.disabled = false;
       }
-      AudioEngine.chime();
-      document.getElementById('formSuccessMsg').classList.remove('hidden');
-      e.target.reset();
     });
 
-    // Admin Modal & Tabs
+    // Admin UI
     const adminModal = document.getElementById('adminModal');
     const adminLoginForm = document.getElementById('adminLoginForm');
     const adminDash = document.getElementById('adminDashboard');
     const adminErr = document.getElementById('adminErrorMsg');
+    const adminEmailWrap = document.getElementById('adminEmailWrap');
+    const adminSignOutBtn = document.getElementById('adminSignOutBtn');
     let inboxFilter = 'all';
 
-    const openAdmin = () => { adminModal.classList.remove('hidden'); document.getElementById('adminPasswordInput').focus(); };
+    if (isCloudEnabled) {
+      document.getElementById('syncModeSubtitle').textContent = 'Live Cloud Sync • Updates for everyone in real time';
+      document.getElementById('adminSyncBadge').textContent = 'Cloud Sync Active • Updates visible to everyone';
+      adminEmailWrap.classList.remove('hidden');
+      document.getElementById('adminEmailInput').required = true;
+    } else {
+      document.getElementById('syncModeSubtitle').textContent = 'Local Preview Mode • Configure Firebase to sync globally';
+      document.getElementById('adminSyncBadge').textContent = 'Local Mode • Announcements • Inbox • Logo';
+      document.getElementById('localModeNotice').classList.remove('hidden');
+    }
+
+    function unlockAdminDashboard() {
+      isAdminLoggedIn = true;
+      adminLoginForm.classList.add('hidden');
+      adminDash.classList.remove('hidden');
+      adminErr.classList.add('hidden');
+      if (isCloudEnabled) adminSignOutBtn.classList.remove('hidden');
+      document.getElementById('webhookInput').value = localStorage.getItem(WEBHOOK_KEY) || '';
+      document.getElementById('logoUrlInput').value = siteState.customLogo && !siteState.customLogo.startsWith('data:') ? siteState.customLogo : '';
+      renderAnnouncements();
+      renderInbox();
+      renderAdminGamesEditor();
+
+      if (isCloudEnabled && db && !unsubMessages) {
+        unsubMessages = db.collection('messages').orderBy('createdAt', 'desc').onSnapshot(snap => {
+          siteState.messages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          updateUnreadBadge();
+          renderInbox();
+        }, err => {
+          console.error('Messages listener error:', err);
+        });
+      }
+    }
+
+    function lockAdminDashboard() {
+      isAdminLoggedIn = false;
+      adminLoginForm.classList.remove('hidden');
+      adminDash.classList.add('hidden');
+      adminSignOutBtn.classList.add('hidden');
+      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+    }
+
+    if (isCloudEnabled && auth) {
+      auth.onAuthStateChanged(user => {
+        if (user) unlockAdminDashboard();
+        else lockAdminDashboard();
+      });
+    }
+
+    const openAdmin = () => { adminModal.classList.remove('hidden'); (isCloudEnabled ? document.getElementById('adminEmailInput') : document.getElementById('adminPasswordInput')).focus(); };
     const closeAdmin = () => { adminModal.classList.add('hidden'); adminErr.classList.add('hidden'); };
 
     document.getElementById('openAdminNav').addEventListener('click', openAdmin);
@@ -1301,20 +1497,36 @@
     document.getElementById('closeAdminBtn').addEventListener('click', closeAdmin);
     window.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') openAdmin(); });
 
-    adminLoginForm.addEventListener('submit', e => {
+    adminSignOutBtn.addEventListener('click', async () => {
+      if (auth) await auth.signOut();
+      lockAdminDashboard();
+    });
+
+    adminLoginForm.addEventListener('submit', async e => {
       e.preventDefault();
-      if (document.getElementById('adminPasswordInput').value === TIMMY_CONFIG.adminPass) {
-        adminLoginForm.classList.add('hidden');
-        adminDash.classList.remove('hidden');
-        adminErr.classList.add('hidden');
-        document.getElementById('webhookInput').value = localStorage.getItem(WEBHOOK_KEY) || '';
-        AudioEngine.chime();
-        renderAnnouncements();
-        renderInbox();
-        renderAdminGamesEditor();
+      adminErr.classList.add('hidden');
+      const pass = document.getElementById('adminPasswordInput').value;
+
+      if (isCloudEnabled && auth) {
+        const email = document.getElementById('adminEmailInput').value.trim();
+        try {
+          await auth.signInWithEmailAndPassword(email, pass);
+          AudioEngine.chime();
+          unlockAdminDashboard();
+        } catch (err) {
+          adminErr.textContent = err.message || 'Invalid email or password.';
+          adminErr.classList.remove('hidden');
+          AudioEngine.click();
+        }
       } else {
-        adminErr.classList.remove('hidden');
-        AudioEngine.click();
+        if (pass === TIMMY_CONFIG.localFallbackPass) {
+          AudioEngine.chime();
+          unlockAdminDashboard();
+        } else {
+          adminErr.textContent = 'Incorrect password. Access denied.';
+          adminErr.classList.remove('hidden');
+          AudioEngine.click();
+        }
       }
     });
 
@@ -1341,34 +1553,58 @@
       `).join('');
     }
 
-    window.saveSingleGameUrl = idx => {
+    window.saveSingleGameUrl = async idx => {
       const input = document.querySelector(`.admin-game-url[data-game-idx="${idx}"]`);
-      const games = getGames();
+      const games = structuredClone(getGames());
       games[idx].url = input.value.trim();
-      saveGames(games);
+      await savePublicSiteData({ games });
       syncAllRobloxGames();
       AudioEngine.chime();
     };
 
-    document.getElementById('resetGamesBtn').addEventListener('click', () => {
-      localStorage.removeItem(GAMES_KEY);
+    document.getElementById('resetGamesBtn').addEventListener('click', async () => {
+      await savePublicSiteData({ games: structuredClone(DEFAULT_GAMES) });
       renderAdminGamesEditor();
       syncAllRobloxGames();
     });
 
-    document.getElementById('logoFileInput').addEventListener('change', e => {
-      const file = e.target.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => { localStorage.setItem('timmy_custom_logo', ev.target.result); applyLogoImages(); AudioEngine.chime(); };
-      reader.readAsDataURL(file);
+    // Logo upload (compressed) & URL setter
+    document.getElementById('logoFileInput').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        showAdminStatus('Compressing & uploading logo...');
+        const compressedUrl = await compressImageToDataUrl(file);
+        await savePublicSiteData({ customLogo: compressedUrl });
+        applyLogoImages();
+        AudioEngine.chime();
+      } catch (err) {
+        showAdminStatus('Logo upload failed: ' + err.message, true);
+      }
+      e.target.value = '';
     });
-    document.getElementById('resetLogoBtn').addEventListener('click', () => { localStorage.removeItem('timmy_custom_logo'); applyLogoImages(); });
-    document.getElementById('saveWebhookBtn').addEventListener('click', () => {
-      const url = document.getElementById('webhookInput').value.trim();
-      url ? localStorage.setItem(WEBHOOK_KEY, url) : localStorage.removeItem(WEBHOOK_KEY);
+
+    document.getElementById('saveLogoUrlBtn').addEventListener('click', async () => {
+      const url = document.getElementById('logoUrlInput').value.trim();
+      await savePublicSiteData({ customLogo: url });
+      applyLogoImages();
       AudioEngine.chime();
     });
 
+    document.getElementById('resetLogoBtn').addEventListener('click', async () => {
+      document.getElementById('logoUrlInput').value = '';
+      await savePublicSiteData({ customLogo: '' });
+      applyLogoImages();
+    });
+
+    document.getElementById('saveWebhookBtn').addEventListener('click', () => {
+      const url = document.getElementById('webhookInput').value.trim();
+      url ? localStorage.setItem(WEBHOOK_KEY, url) : localStorage.removeItem(WEBHOOK_KEY);
+      showAdminStatus('Discord webhook saved to your browser.');
+      AudioEngine.chime();
+    });
+
+    // Inbox filters & actions
     document.querySelectorAll('.inbox-filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         inboxFilter = btn.dataset.inboxFilter;
@@ -1382,10 +1618,23 @@
       const blob = new Blob([JSON.stringify(getMsgs(), null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'timmy-messages.json'; a.click();
     });
-    document.getElementById('clearMsgsBtn').addEventListener('click', () => { if (confirm('Delete all messages?')) { saveMsgs([]); renderInbox(); } });
+    document.getElementById('clearMsgsBtn').addEventListener('click', async () => {
+      if (!confirm('Delete all messages?')) return;
+      if (isCloudEnabled && db) {
+        const batch = db.batch();
+        getMsgs().forEach(m => batch.delete(db.collection('messages').doc(String(m.id))));
+        await batch.commit();
+      } else {
+        siteState.messages = [];
+        localStorage.setItem(MSG_KEY, '[]');
+        updateUnreadBadge();
+        renderInbox();
+      }
+    });
 
     function renderInbox() {
       const container = document.getElementById('adminMessagesList');
+      if (!container) return;
       const q = document.getElementById('inboxSearch').value.toLowerCase();
       let list = getMsgs();
       if (inboxFilter === 'unread') list = list.filter(m => !m.read);
@@ -1403,14 +1652,72 @@
           <div class="font-mono text-[11px] text-slime-400">${escapeHtml(m.type)}</div>
           <p class="text-sm text-gray-200 whitespace-pre-wrap">${escapeHtml(m.body)}</p>
           <div class="flex justify-end gap-2 pt-1">
-            <button onclick="toggleReadMsg(${m.id})" class="px-2.5 py-1 rounded-lg bg-obsidian-800 font-mono text-[11px] text-gray-300 cursor-pointer">${m.read ? 'Mark Unread' : 'Mark Read'}</button>
-            <button onclick="deleteMsg(${m.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 font-mono text-[11px] text-rose-300 cursor-pointer">Delete</button>
+            <button onclick="toggleReadMsg('${m.id}')" class="px-2.5 py-1 rounded-lg bg-obsidian-800 font-mono text-[11px] text-gray-300 cursor-pointer">${m.read ? 'Mark Unread' : 'Mark Read'}</button>
+            <button onclick="deleteMsg('${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 font-mono text-[11px] text-rose-300 cursor-pointer">Delete</button>
           </div>
         </div>
       `).join('') : `<div class="text-center py-8 text-xs font-mono text-gray-500 border border-dashed border-white/10 rounded-2xl">No messages found.</div>`;
     }
-    window.toggleReadMsg = id => { saveMsgs(getMsgs().map(m => m.id === id ? { ...m, read: !m.read } : m)); renderInbox(); };
-    window.deleteMsg = id => { saveMsgs(getMsgs().filter(m => m.id !== id)); renderInbox(); };
+
+    window.toggleReadMsg = async id => {
+      const target = getMsgs().find(m => String(m.id) === String(id));
+      if (!target) return;
+      if (isCloudEnabled && db) {
+        await db.collection('messages').doc(String(id)).update({ read: !target.read });
+      } else {
+        siteState.messages = getMsgs().map(m => String(m.id) === String(id) ? { ...m, read: !m.read } : m);
+        localStorage.setItem(MSG_KEY, JSON.stringify(siteState.messages));
+        updateUnreadBadge();
+        renderInbox();
+      }
+    };
+
+    window.deleteMsg = async id => {
+      if (isCloudEnabled && db) {
+        await db.collection('messages').doc(String(id)).delete();
+      } else {
+        siteState.messages = getMsgs().filter(m => String(m.id) !== String(id));
+        localStorage.setItem(MSG_KEY, JSON.stringify(siteState.messages));
+        updateUnreadBadge();
+        renderInbox();
+      }
+    };
+
+    // Real-time public listener (runs for ALL visitors!)
+    function startCloudPublicListener() {
+      if (!isCloudEnabled || !db) return;
+      let lastPlaceSig = getGames().map(g => g.url).join('|');
+
+      db.collection('site').doc('public').onSnapshot(doc => {
+        if (!doc.exists) return;
+        const data = doc.data() || {};
+
+        if (Array.isArray(data.announcements)) {
+          siteState.announcements = data.announcements;
+          localStorage.setItem(ANN_KEY, JSON.stringify(siteState.announcements));
+          renderAnnouncements();
+        }
+        if (typeof data.logoDataUrl === 'string') {
+          siteState.customLogo = data.logoDataUrl;
+          siteState.customLogo ? localStorage.setItem(LOGO_KEY, siteState.customLogo) : localStorage.removeItem(LOGO_KEY);
+          applyLogoImages();
+        }
+        if (Array.isArray(data.games) && data.games.length) {
+          siteState.games = data.games;
+          localStorage.setItem(GAMES_KEY, JSON.stringify(siteState.games));
+          const newSig = siteState.games.map(g => g.url).join('|');
+          if (newSig !== lastPlaceSig) {
+            lastPlaceSig = newSig;
+            syncAllRobloxGames();
+          } else {
+            renderGamesAndFeatured();
+          }
+          if (isAdminLoggedIn) renderAdminGamesEditor();
+        }
+      }, err => {
+        console.error('Public cloud sync error:', err);
+      });
+    }
 
     // =========================================================================
     // 7. VISUAL EFFECTS, TYPING, SCROLL, PARTICLES
@@ -1464,7 +1771,6 @@
     }, { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    // Particle Background
     const canvas = document.getElementById('bgParticles'), c = canvas.getContext('2d');
     const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
     window.addEventListener('resize', resize); resize();
@@ -1492,6 +1798,7 @@
     })();
 
     // Initial Load
+    startCloudPublicListener();
     renderAnnouncements();
     renderGamesAndFeatured();
     syncAllRobloxGames();
@@ -1501,3 +1808,30 @@
   </script>
 </body>
 </html>
+```
+
+---
+
+### How to turn on Global Sync (2-minute free setup)
+
+1. Go to the [Firebase Console](https://console.firebase.google.com/) and create a free project (no credit card needed).
+2. Click **Add app (`</>`)** to register a Web App, then copy the `firebaseConfig` values (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`) into `TIMMY_CONFIG.firebase` in the HTML file.
+3. In Firebase Console:
+   - Go to **Authentication → Sign-in method** → enable **Email/Password**, then go to **Users → Add user** and create your admin login email & password. *(Keep public self-signup disabled or lock the rule to your email below.)*
+   - Go to **Firestore Database → Create database** (Production mode).
+4. Open **Firestore Database → Rules** and paste these rules (replace `YOUR_ADMIN_EMAIL` with the email you just created so nobody else can ever write to your announcements/logo or read your inbox):
+
+```text
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /site/public {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == "YOUR_ADMIN_EMAIL";
+    }
+    match /messages/{msgId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null && request.auth.token.email == "YOUR_ADMIN_EMAIL";
+    }
+  }
+}
